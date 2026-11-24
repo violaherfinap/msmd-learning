@@ -8,8 +8,9 @@ MSMD augmented v1.1 (no-audio). Repo ini sekarang fokus pada dua task:
 | **Task 1** | window audio + halaman partitur | lokasi **system** partitur yang cocok |
 | **Task 2** | window audio | klasifikasi 4 kelas: **clean, wrong_pitch, delete, insert** |
 
-Status: pipeline preprocessing **selesai dan tervalidasi**. Training, arsitektur model,
-loss, dan evaluasi model **tidak termasuk** dalam scope repo ini.
+Status: pipeline preprocessing **selesai dan tervalidasi**. Repo ini juga memuat
+eksperimen Training Task 1 (C1-C4) dan Task 2 (C1-C4 + arm robust/audio-only/cross-soundfont),
+beserta konfigurasi dan laporan hasilnya. Lihat `reports/experiments/`.
 
 ---
 

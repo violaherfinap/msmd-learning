@@ -1,8 +1,8 @@
 # Laporan Eksperimen MSMD — Task 1 dan Task 2
 
-Tanggal: 20 November 2026  
+Tanggal: 24 November 2026  
 Seed: 42 (satu seed, eksploratif)  
-Device: CPU  
+Device: CPU (Task 1, Task 2 C1); GPU `torch 2.14.1+cu126` (Task 2 C2-C4)  
 Referensi: Dorfer et al. (2018), TISMIR 1(1):22–33
 
 > Catatan konfigurasi: laporan ini fokus pada C1–C4, Task 2 baseline, dan Task 2 robust mild. Konfigurasi lengkap semua arm (termasuk robust-strong, audio-only, cross-soundfont) ada di [`FULL_CONFIG_TASK1_TASK2.md`](FULL_CONFIG_TASK1_TASK2.md).
@@ -10,7 +10,7 @@ Referensi: Dorfer et al. (2018), TISMIR 1(1):22–33
 ## 1. Ringkasan eksekutif
 
 - **Task 1** — C1 (baseline) berhasil mereproduksi baseline historis dalam toleransi Gate A. C3 (hard-negative mining) adalah kandidat terbaik: val MRR +1,10 pp, full MRR +2,65 pp, snippet A→S R@1 +0,40 pp dibanding C1. C2 (tanpa CCA) mendekati C3 pada metrik sistem. C4 (dropout + weight decay) menurun. Tidak ada arm yang melewati ambang +5 pp pada metrik sistem, sehingga hasil masih eksploratif.
-- **Task 2** — Baseline berhasil direproduksi (test macro-F1 0,9929 vs historis 0,9954). Robust training dengan augmentasi audio ringan menurunkan clean macro-F1 sebesar 0,58 pp, tetapi meningkatkan robustness secara besar: noise SNR 10 dB +60,59 pp, SNR 5 dB +58,54 pp, frequency mask 10 +22,04 pp, combined mild +54,73 pp. Corruption pada score crop hampir tidak berpengaruh pada kedua model; model sangat bergantung pada audio.
+- **Task 2** — Baseline berhasil direproduksi (test macro-F1 0,9929 vs historis 0,9954). Robust training dengan augmentasi audio ringan menurunkan clean macro-F1 sebesar 0,58 pp, tetapi meningkatkan robustness secara besar: noise SNR 10 dB +60,59 pp, SNR 5 dB +58,54 pp, frequency mask 10 +22,04 pp, combined mild +54,73 pp. Corruption pada score crop hampir tidak berpengaruh pada kedua model; model sangat bergantung pada audio. Perbandingan empat konfigurasi C1-C4 menunjukkan fine-tuning encoder sangat penting (frozen encoder turun ke full macro-F1 0,4445), sedangkan basic fusion hampir setara full fusion (0,9914 vs 0,9929) dan pitch-holdout tetap kuat (`wrong_pitch` recall 0,9989 pada interval test).
 - **Rekomendasi** — C3 layak divalidasi multi-seed sebelum dijadikan konfigurasi Task 1 baru. Robust training direkomendasikan untuk skenario audio bising; baseline tetap lebih baik untuk audio bersih.
 
 ## 2. Data dan preprocessing
@@ -130,6 +130,7 @@ Konsistensi per-piece (3 piece):
   - score noise σ 0,02–0,05 (p=0,3)
   - score cutout 8–16 px (p=0,3)
 - Evaluasi corruption test-time memakai seed deterministik per sampel, sehingga baseline dan robust diuji pada corruption yang identik.
+- Perbandingan empat konfigurasi C1-C4 memakai test set yang sama (full + pitch-holdout). T2-C1 memakai checkpoint baseline (CPU); T2-C2 (frozen), C3 (basic fusion), C4 (pitch-holdout) dilatih ulang di GPU dari backbone T1-C1. Detail di `task2_config_comparison.md`.
 
 ### 4.2 Clean test
 
@@ -158,6 +159,24 @@ Confusion matrix robust (test):
 | wrong_pitch | 0 | 8.063 | 4 | 5 |
 | missing_note | 178 | 0 | 7.893 | 1 |
 | extra_note | 198 | 0 | 0 | 7.874 |
+
+### 4.2.1 Perbandingan konfigurasi C1-C4
+
+Empat konfigurasi dibandingkan pada test set yang sama (full dan pitch-holdout). Detail per-class dan confusion matrix di `task2_config_comparison.md`.
+
+| Config | Encoder | Fusion | Data | Device | Best epoch | Full macro-F1 | Pitch macro-F1 |
+|---|---|---|---:|---|---:|---:|---:|
+| T2-C1 | fine-tuned | full 128-d | baseline | CPU (reuse) | 5 | 0,9929 | 0,9929 |
+| T2-C2 | frozen | full 128-d | baseline | GPU | 7 | 0,4445 | 0,4038 |
+| T2-C3 | fine-tuned | basic 64-d | baseline | GPU | 4 | 0,9914 | 0,9912 |
+| T2-C4 | fine-tuned | full 128-d | pitch-holdout | GPU | 6 | 0,9912 | 0,9913 |
+
+Interpretasi:
+
+- **C2 (frozen encoder)**: head-only training dengan fitur Task 1 yang dibekukan hanya mencapai 0,4445 macro-F1. Fine-tuning encoder krusial untuk 4 kelas error.
+- **C3 (basic fusion 64-d)**: 0,9914, hanya 0,15 pp di bawah C1. Fitur interaksi `x*y` dan `|x-y|` pada full fusion memberi margin kecil.
+- **C4 (pitch-holdout)**: dilatih tanpa `|pitch_delta| > 8`, tetapi mencapai full macro-F1 0,9912 dan wrong_pitch recall 0,9989 pada interval test 9-12. Model tidak bergantung pada besar interval pitch.
+- Pitch-holdout test: `wrong_pitch` hanya interval 9-12 (`n=2664`), kelas lain penuh; total `n=26880`.
 
 ### 4.3 Corruption grid (macro-F1)
 
@@ -205,6 +224,8 @@ Confusion matrix robust (test):
 - Robust: `reports/experiments/T2-robust_seed42/` (metrics, history, config, corruption grid, figures)
 - Checkpoint: `checkpoints/T2-baseline_seed42/best.pt`, `checkpoints/T2-robust_seed42/best.pt`
 - Perbandingan: `reports/experiments/task2_comparison.md`, `task2_comparison.csv`, `task2_clean_summary.csv`, `task2_corruption_comparison.png`
+- Konfigurasi C1-C4: `reports/experiments/T2-C1_seed42/` … `T2-C4_seed42/`
+- Perbandingan C1-C4: `reports/experiments/task2_config_comparison.md`, `task2_config_comparison.csv`, `task2_config_comparison_figures/`
 - Script: `scripts/task2_corruption.py`, `scripts/train_task2_robust.py`, `scripts/eval_task2_corruptions.py`
 
 ### Preprocessing

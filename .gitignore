@@ -15,6 +15,9 @@ data/processed/*.tar
 data/processed/*.pkl
 data/processed/*.joblib
 
+# Large per-sample prediction dumps (regenerate from metrics/config)
+reports/experiments/T2-C*_seed42/test_predictions_*.csv
+
 # Python
 __pycache__/
 *.py[cod]

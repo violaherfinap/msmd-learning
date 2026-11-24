@@ -4,9 +4,9 @@ Dokumen ini merangkum konfigurasi eksperimen Task 1 (score-audio alignment) dan 
 
 > Rencana perbandingan Task 2 C1-C4 ada di [`RENCANA_TASK1_TASK2.md`](RENCANA_TASK1_TASK2.md).
 
-- Tanggal: 21 November 2026
+- Tanggal: 24 November 2026
 - Seed utama: `42`
-- Scope: Task 1 C1-C4; Task 2 baseline, robust mild, robust strong, audio-only, cross-soundfont
+- Scope: Task 1 C1-C4 (CPU); Task 2 C1-C4 (perbandingan konfigurasi) serta baseline, robust mild, robust strong, audio-only, cross-soundfont (eksperimen tambahan)
 - Dokumen ini menggantikan deck `konfigurasi_task1_task2.pptx` yang lama.
 
 ---
@@ -204,6 +204,25 @@ Catatan:
 - Audio-only berhenti setelah epoch 7; checkpoint terbaik adalah epoch 6, dan evaluasi test memakai checkpoint tersebut.
 - Cross-soundfont melatih model pada 3 soundfont selain `ElectricPiano`; validasi memakai soundfont yang terlihat, test memakai `ElectricPiano` yang tidak terlihat saat training.
 
+### 3.3.1 Perbandingan konfigurasi C1-C4 (seed 42)
+
+Empat konfigurasi Task 2 dibandingkan pada test set yang sama. Detail lengkap, per-class, dan confusion matrix ada di [`task2_config_comparison.md`](task2_config_comparison.md); tabel ringkas:
+
+| Config | Encoder | Fusion | Data | Device | Best epoch | Full macro-F1 | Pitch macro-F1 |
+|---|---|---|---:|---|---:|---:|---:|
+| T2-C1 | fine-tuned | full 128-d | baseline | CPU (reuse baseline) | 5 | 0.9929 | 0.9929 |
+| T2-C2 | frozen | full 128-d | baseline | GPU | 7 | 0.4445 | 0.4038 |
+| T2-C3 | fine-tuned | basic 64-d | baseline | GPU | 4 | 0.9914 | 0.9912 |
+| T2-C4 | fine-tuned | full 128-d | pitch-holdout | GPU | 6 | 0.9912 | 0.9913 |
+
+Temuan:
+
+- Fine-tuning encoder penting: C2 (encoder frozen, head-only) turun ke 0.4445 full macro-F1.
+- Full fusion vs basic fusion: C3 hampir setara C1 (selisih -0.15 pp); fitur interaksi/diff hanya memberi margin kecil.
+- C4 tidak melihat `|pitch_delta| > 8` saat training, tetapi wrong_pitch recall 0.9989 pada interval test 9-12.
+- Test pitch-holdout: `wrong_pitch` hanya interval 9-12 (`n=2664`), kelas lain penuh; total `n=26880`.
+- T2-C1 memakai checkpoint `T2-baseline_seed42` (CPU); C2-C4 dilatih di GPU (`torch 2.14.1+cu126`).
+
 ### 3.4 Preset augmentasi
 
 | Parameter | Mild | Strong |
@@ -325,6 +344,7 @@ python scripts/eval_task2_corruptions.py --checkpoint checkpoints/T2-robust-stro
 ## 5. Batasan dan catatan
 
 - Semua hasil memakai satu seed (`42`); variansi antar-seed belum diukur.
+- Perbandingan Task 2 C1-C4: T2-C1 memakai checkpoint baseline CPU; T2-C2/C3/C4 dilatih di GPU, sehingga perbedaan device antar konfigurasi perlu dicatat.
 - Task 2 memakai label error sintetis, bukan anotasi musisi; test hanya 3 piece.
 - Baseline Task 2 dan audio-only tidak memiliki `config.json`; konfigurasi diambil dari checkpoint `best.pt`.
 - Audio-only berhenti setelah epoch 7 karena eksekusi dihentikan; checkpoint terbaik epoch 6 tetap dievaluasi.

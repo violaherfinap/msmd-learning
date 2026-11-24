@@ -2,10 +2,10 @@
 
 Dokumen ini menggabungkan konfigurasi Task 1 yang sudah dijalankan dengan rencana perbandingan empat konfigurasi Task 2. Konfigurasi lengkap dan hasil per arm tetap mengacu ke [`FULL_CONFIG_TASK1_TASK2.md`](FULL_CONFIG_TASK1_TASK2.md).
 
-- Tanggal: 21 November 2026
+- Tanggal: 24 November 2026
 - Seed: `42`
-- Status: Task 1 C1-C4 selesai; Task 2 C1 selesai; Task 2 C2-C4 direncanakan
-- Device: CPU
+- Status: Task 1 C1-C4 selesai (CPU); Task 2 C1-C4 selesai (C1 CPU reuse, C2-C4 GPU)
+- Device: CPU (Task 1, Task 2 C1); GPU `torch 2.14.1+cu126` (Task 2 C2-C4)
 
 ---
 
@@ -14,10 +14,10 @@ Dokumen ini menggabungkan konfigurasi Task 1 yang sudah dijalankan dengan rencan
 | Bagian | Status | Catatan |
 |---|---|---|
 | Task 1 C1-C4 | Selesai | C1 lolos Gate A; C3 kandidat terbaik |
-| Task 2 C1 | Selesai | Baseline `T2-baseline_seed42`, clean test macro-F1 `0.9929` |
-| Task 2 C2 | Belum | Frozen encoder, head-only |
-| Task 2 C3 | Belum | Basic fusion 64-d |
-| Task 2 C4 | Belum | Pitch-shift terkontrol |
+| Task 2 C1 | Selesai | Baseline `T2-baseline_seed42` (CPU), full/snapshot macro-F1 `0.9929` |
+| Task 2 C2 | Selesai | Frozen encoder, head-only; full macro-F1 `0.4445` |
+| Task 2 C3 | Selesai | Basic fusion 64-d; full macro-F1 `0.9914` |
+| Task 2 C4 | Selesai | Pitch-shift holdout; full macro-F1 `0.9912`, pitch macro-F1 `0.9913` |
 | Task 2 robust/audio-only/cross-soundfont | Selesai | Eksperimen tambahan, di luar perbandingan 4 konfigurasi |
 
 ---
@@ -123,10 +123,10 @@ C1 lolos Gate A. C3 unggul pada val MRR, full MRR, dan snippet, tetapi belum mel
 
 | Konfigurasi | Status | Artefak |
 |---|---|---|
-| T2-C1 | Sudah ada | `T2-baseline_seed42` (dipakai ulang) |
-| T2-C2 | Akan dibuat | `T2-C2_seed42` |
-| T2-C3 | Akan dibuat | `T2-C3_seed42` |
-| T2-C4 | Akan dibuat | `T2-C4_seed42` |
+| T2-C1 | Selesai | `T2-baseline_seed42` (reuse, CPU) |
+| T2-C2 | Selesai | `T2-C2_seed42` (GPU) |
+| T2-C3 | Selesai | `T2-C3_seed42` (GPU) |
+| T2-C4 | Selesai | `T2-C4_seed42` (GPU) |
 
 T2-C1 memakai checkpoint dan metrik `T2-baseline_seed42`; tidak perlu retrain. Jika diperlukan nama seragam, buat catatan mapping, bukan menduplikasi checkpoint.
 
@@ -259,11 +259,13 @@ Estimasi compute:
 - Tabel perbandingan memuat Accuracy, Precision, Recall, Macro-F1, dan confusion matrix.
 - Tidak ada perubahan pada hasil Task 1.
 
-### 3.10 Keputusan yang masih terbuka
+### 3.10 Keputusan yang sudah diambil (dipakai pada run ini)
 
-1. **Split pitch T2-C4**: setuju dengan `train |delta| <= 6`, `val 7-8`, `test 9-12`? Atau interval lain?
-2. **Test set T2-C4**: pakai seluruh kelas lain + `wrong_pitch` interval test, atau buat subset seimbang per kelas?
-3. **T2-C1**: pakai checkpoint `T2-baseline_seed42` yang sudah ada, atau retrain dengan nama `T2-C1_seed42`?
+1. **Split pitch T2-C4**: `train |delta| <= 6`, `val 7-8`, `test 9-12`.
+2. **Test set T2-C4**: seluruh kelas lain + `wrong_pitch` interval test (`n=26880`, `wrong_pitch` test `n=2664`).
+3. **T2-C1**: memakai checkpoint `T2-baseline_seed42` (reuse, CPU) tanpa retrain.
+
+Hasil lengkap ada di [`task2_config_comparison.md`](task2_config_comparison.md).
 
 ---
 
