@@ -25,8 +25,16 @@ beserta konfigurasi dan laporan hasilnya. Lihat `reports/experiments/`.
   audio-only, cross-soundfont).
 - [`reports/experiments/RENCANA_TASK1_TASK2.md`](reports/experiments/RENCANA_TASK1_TASK2.md) —
   rencana perbandingan Task 2 C1-C4, digabung dengan konfigurasi Task 1.
-- [`reports/HANDOFF_TEMAN.md`](reports/HANDOFF_TEMAN.md) — panduan memakai artefak,
-  extract Release, verifikasi, dan loader untuk training.
+- [`reports/HANDOFF_TEMAN.md`](reports/HANDOFF_TEMAN.md) — panduan end-to-end:
+  extract Release, verifikasi, loader, lalu training Task 1 dan Task 2.
+- [`notebooks/05_task1_experiments.ipynb`](notebooks/05_task1_experiments.ipynb) —
+  training Task 1 C1-C4.
+- [`notebooks/06_task2_experiments.ipynb`](notebooks/06_task2_experiments.ipynb) —
+  training/evaluasi Task 2 C1-C4.
+- [`notebooks_full/README.md`](notebooks_full/README.md) — alur Kaggle untuk
+  **seluruh dataset**: preprocessing penuh + training Task 1/Task 2 (GPU, resume).
+- [`scripts/run_task2_configs.py`](scripts/run_task2_configs.py) — runner Task 2
+  C1-C4 satu perintah dari command line.
 - [`reports/preprocessing_report_current.html`](reports/preprocessing_report_current.html) —
   laporan HTML current, self-contained, untuk reviewer.
 - [`reports/qa_v2/qa_summary.json`](reports/qa_v2/qa_summary.json) — hasil QA visual.
@@ -185,6 +193,76 @@ git config core.longpaths true
 
 ---
 
+## Training: urutan menjalankan
+
+Artefak besar (`data/processed/*.npy`, `checkpoints/`) tidak masuk Git. Ambil
+data dari GitHub Release (`scripts/extract_release.ps1`), lalu install
+`requirements.txt`, `nbformat`, `nbclient`, `jupyter`, dan PyTorch.
+
+1. **Task 1 wajib C1 dulu.** Buka `notebooks/05_task1_experiments.ipynb`, set
+   `VARIANT = "C1"`, `SEED = 42`, jalankan semua sel. Output:
+   `checkpoints/T1-C1_seed42/best.pt` (backbone Task 2) dan
+   `reports/experiments/T1-C1_seed42/`. Jalankan C2-C4 dengan cara yang sama
+   bila ingin perbandingan lengkap.
+2. **Task 2 C1-C4** dari command line:
+
+   ```powershell
+   python scripts\run_task2_configs.py
+   ```
+
+   Runner menjalankan C1, C2, C3, C4 berurutan. C1 memakai ulang
+   `checkpoints/T2-baseline_seed42/best.pt` bila ada; kalau tidak ada, C1
+   dilatih ulang dari backbone Task 1. Log ada di `logs/training/`.
+   Opsi: `--configs C2 C3 C4`, `--no-reuse-c1`, `--mode overwrite|smoke`,
+   `--dry-run`, `--kernel <nama-kernel>`.
+3. Lihat hasil di `reports/experiments/task1_comparison.md`,
+   `reports/experiments/task2_config_comparison.md`, dan
+   `reports/experiments/EXPERIMENT_REPORT.md`.
+
+Detail langkah, daftar checkpoint, dan troubleshooting ada di
+[`reports/HANDOFF_TEMAN.md`](reports/HANDOFF_TEMAN.md).
+
+---
+
+## Full dataset di Kaggle (`notebooks_full/`)
+
+Pipeline sample (25 piece) di atas tetap berlaku. Untuk melatih **seluruh
+dataset** (raw ±18 GB; 586 piece lengkap dengan MuNG), gunakan folder
+[`notebooks_full/`](notebooks_full/). Notebook di sana dirancang untuk Kaggle:
+**GPU T4 x2**, **resume per sesi**, dan **evaluasi retrieval chunked**.
+
+Prasyarat di Kaggle:
+
+- Dataset raw `msmd_aug_v1-1_no-audio` (upload manual).
+- Dataset kode `msmd-code` (repo ini tanpa artefak besar).
+- Secret `KAGGLE_USERNAME` / `KAGGLE_KEY` untuk mempublish dataset processed.
+
+Alur:
+
+1. **`00_preprocess_full.ipynb`** (GPU, Internet ON): buat split 70/15/15 per
+   `work_group` (`composer__opus`), hitung ulang `norm_stats` dari train,
+   jalankan `core` -> `task1` -> `task2` ke `/kaggle/tmp/processed_full`,
+   verifikasi, lalu publish `msmd-proc-full`.
+2. **`01_task1_full_gpu.ipynb`**: Task 1 C1-C4 dari `msmd-proc-full`. Jalankan
+   **C1 dulu** (dipakai sebagai backbone Task 2).
+3. **`02_task2_full_gpu.ipynb`**: Task 2 C1-C4 dari backbone Task 1 full.
+
+Karakteristik:
+
+- Output latihan ditulis ke `reports/experiments_full/` dan `checkpoints_full/`,
+  terpisah dari hasil sample.
+- Resume otomatis: `last.pt` + `history.csv` disimpan per epoch; set
+  `RESUME=True` untuk melanjutkan sesi berikutnya.
+- Evaluasi Task 1 memakai retrieval chunked sehingga tidak pernah membentuk
+  matriks `N x N`.
+- `configs/preprocess_kaggle.yaml` menyimpan path Kaggle; notebook membuat
+  `configs/preprocess_kaggle.local.yaml` saat runtime (di-ignore oleh Git).
+
+Detail, variabel environment, dan batasan ada di
+[`notebooks_full/README.md`](notebooks_full/README.md).
+
+---
+
 ## Pipeline
 
 ### Core
@@ -314,6 +392,11 @@ data/
   subset_performances.csv
   splits.csv
   processed/                 # artefak kecil di Git, tensor besar di Release
+notebooks/
+  03_baseline_task1_dual_encoder.ipynb
+  04_baseline_task2_multimodal_classifier.ipynb
+  05_task1_experiments.ipynb
+  06_task2_experiments.ipynb
 scripts/
   run_preprocessing.py
   build_manifest.py
@@ -322,6 +405,9 @@ scripts/
   qa_visual.py
   trace_sample.py
   extract_release.ps1
+  baseline_dorfer.py
+  run_task2_configs.py      # runner Task 2 C1-C4
+checkpoints/                # best.pt hasil training (tidak di-commit)
 src/msmd_preprocess/
   config.py  dataset.py  io.py  mung.py  paths.py
   core.py    task1.py    templates.py  task2.py  validate.py  bundles.py
@@ -333,7 +419,9 @@ reports/
   qa_v2/
 ```
 
-Pipeline baru berbasis script; gunakan `scripts/run_preprocessing.py`.
+Pipeline preprocessing berbasis script (`scripts/run_preprocessing.py`); training
+berbasis notebook (`notebooks/05`, `notebooks/06`) dan runner
+`scripts/run_task2_configs.py`.
 
 ---
 
@@ -358,21 +446,24 @@ Gunakan `reports/preprocessing_report_current.html`, `reports/PREPROCESSING_SUMM
 
 - `main`: stable.
 - `dev`: integrasi.
+- `feature/final-config`: branch kerja konfigurasi final (Task 1 + Task 2).
 - `feature/preprocessing-dhea`: branch kerja preprocessing.
 - `01-preprocessing`: arsip pipeline lama; **tidak dihapus**.
 
-Alur: `feature/preprocessing-dhea` -> `dev` -> `main`.
+Alur: branch kerja -> `dev` -> `main`.
 
 ---
 
 ## Batasan
 
 - Task 1 hanya level **system** karena anotasi bar kosong.
-- Task 2 memakai error **sintetis**, bukan label human; kualitasnya perlu dicek saat
-  training.
+- Task 2 memakai error **sintetis**, bukan label human; angka hanya berlaku untuk
+  label sintetis dan test 3 piece.
 - Delete note bisa halus secara energi jika window berisi banyak note; model perlu
   memakai bukti spektral lokal, bukan hanya energi total.
 - Template pitch di luar range direct memakai fallback ridge/nearest/global.
 - `norm_stats_note.json` masih menyimpan field legacy `audio.segment_frames=100`;
   artifact window sekarang 42 frame. Field itu tidak dipakai loader.
-- Tidak ada training/model di repo ini.
+- Training Task 1/Task 2 ada di notebook (lihat bagian **Training**), bukan paket
+  Python terpisah. Checkpoint `best.pt` tidak di-commit; buat ulang dengan
+  notebook 05/06.

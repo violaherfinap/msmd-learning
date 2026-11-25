@@ -94,9 +94,39 @@ def build_pairs(
     rng = np.random.default_rng(seed + SPLIT_OFFSET[split])
     meta = noteheads[["piece", "composer", "work_group"]].drop_duplicates().set_index("piece")
     all_pieces = list(meta.index)
+    piece_work_group = meta["work_group"].to_dict()
+    piece_composer = meta["composer"].to_dict()
+
     wins_by_piece: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for row in windows.to_dict("records"):
         wins_by_piece[row["piece"]].append(row)
+
+    # Negative pools are identical for every window that shares a work_group
+    # (and composer). Cache them so full-dataset runs do not rescan every
+    # piece per window.
+    neg_pool_cache: dict[str, list[str]] = {}
+    same_composer_cache: dict[tuple[str, str], list[str]] = {}
+
+    def _neg_pool(work_group: str) -> list[str]:
+        pool = neg_pool_cache.get(work_group)
+        if pool is None:
+            pool = [
+                piece for piece in all_pieces if piece_work_group[piece] != work_group
+            ]
+            neg_pool_cache[work_group] = pool
+        return pool
+
+    def _same_composer_pool(work_group: str, composer: str) -> list[str]:
+        key = (work_group, composer)
+        pool = same_composer_cache.get(key)
+        if pool is None:
+            pool = [
+                piece
+                for piece in _neg_pool(work_group)
+                if piece_composer[piece] == composer
+            ]
+            same_composer_cache[key] = pool
+        return pool
 
     rows: list[dict[str, Any]] = []
     for window in windows.to_dict("records"):
@@ -118,14 +148,8 @@ def build_pairs(
             }
         )
 
-        neg_pieces = [
-            piece
-            for piece in all_pieces
-            if piece != pos_piece and meta.loc[piece, "work_group"] != pos_work_group
-        ]
-        same_composer = [
-            piece for piece in neg_pieces if meta.loc[piece, "composer"] == pos_composer
-        ]
+        neg_pieces = _neg_pool(pos_work_group)
+        same_composer = _same_composer_pool(pos_work_group, pos_composer)
         if same_composer and rng.random() < 0.5:
             pool = same_composer
             neg_type = "same_composer"
@@ -153,7 +177,7 @@ def build_pairs(
                 "split": split,
                 "neg_type": neg_type,
                 "window_piece": neg_piece,
-                "window_work_group": meta.loc[neg_piece, "work_group"],
+                "window_work_group": piece_work_group[neg_piece],
             }
         )
 
@@ -223,6 +247,7 @@ def build_split(
             perfs_by_piece.get(piece, []),
             split,
             int(config["train_perfs_per_note"]),
+            int(config.get("eval_perfs_per_note", 0) or 0),
         )
         if not pperfs:
             LOGGER.warning("No performances for %s (%s)", piece, split)

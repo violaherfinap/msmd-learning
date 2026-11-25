@@ -5,8 +5,8 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-import shutil
 from datetime import datetime, timezone
+from io import BytesIO
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -34,7 +34,18 @@ def write_parquet(frame: pd.DataFrame, path: str | Path) -> None:
 
 
 class NpyAppendWriter:
-    """Write a large .npy file without keeping all rows in memory."""
+    """Write a large .npy file without keeping all rows in memory.
+
+    The writer reserves a fixed-size header up front and writes the tensor
+    payload directly after it. On ``finalize`` the header is rewritten in
+    place and the file is atomically renamed into position. This keeps disk
+    usage at ~1x the array size (a naive header-prepend copy would briefly
+    need ~2x, which breaks large preprocessing runs on limited scratch).
+    """
+
+    # Reserved header shape uses a very large row count so the reserved
+    # header is always at least as long as the final header.
+    _PROBE_COUNT = 10**18
 
     def __init__(
         self,
@@ -47,7 +58,20 @@ class NpyAppendWriter:
         self.tmp_path = self.final_path.with_suffix(self.final_path.suffix + ".part")
         self.dtype = np.dtype(dtype)
         self.item_shape = tuple(int(x) for x in item_shape)
+
+        probe = {
+            "descr": self.dtype.str,
+            "fortran_order": False,
+            "shape": (self._PROBE_COUNT,) + self.item_shape,
+        }
+        buf = BytesIO()
+        np.lib.format.write_array_header_1_0(buf, probe)
+        self._reserved_header = buf.getvalue()
+        # magic (6) + version (2) + header length (2) = 10 bytes prefix.
+        self._content_len = len(self._reserved_header) - 10
+
         self.handle = self.tmp_path.open("wb")
+        self.handle.write(self._reserved_header)
         self.count = 0
 
     def append(self, array: np.ndarray) -> int:
@@ -60,18 +84,32 @@ class NpyAppendWriter:
         self.count += 1
         return row
 
-    def finalize(self) -> int:
-        self.handle.close()
+    def _build_header(self, count: int) -> bytes:
         header = {
             "descr": self.dtype.str,
             "fortran_order": False,
-            "shape": (self.count,) + self.item_shape,
+            "shape": (int(count),) + self.item_shape,
         }
-        with self.final_path.open("wb") as out:
-            np.lib.format.write_array_header_1_0(out, header)
-            with self.tmp_path.open("rb") as src:
-                shutil.copyfileobj(src, out, length=1024 * 1024)
-        self.tmp_path.unlink(missing_ok=True)
+        buf = BytesIO()
+        np.lib.format.write_array_header_1_0(buf, header)
+        raw = buf.getvalue()
+        prefix, content = raw[:8], raw[10:]
+        if len(content) > self._content_len:
+            raise ValueError(
+                "Reserved .npy header is too small for final row count "
+                f"({len(content)} > {self._content_len})."
+            )
+        content = content + b" " * (self._content_len - len(content))
+        return prefix + self._content_len.to_bytes(2, "little") + content
+
+    def finalize(self) -> int:
+        self.handle.flush()
+        self.handle.close()
+        header = self._build_header(self.count)
+        with self.tmp_path.open("r+b") as handle:
+            handle.seek(0)
+            handle.write(header)
+        os.replace(self.tmp_path, self.final_path)
         return self.count
 
     def close(self) -> None:

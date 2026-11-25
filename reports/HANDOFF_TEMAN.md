@@ -1,7 +1,17 @@
-# Handoff Preprocessing MSMD
+# Handoff MSMD: Preprocessing + Training
 
-Panduan ini untuk teman yang akan memakai artefak preprocessing dan melakukan
-training. Training bukan bagian dari repo preprocessing ini.
+Panduan ini untuk teman yang akan memakai artefak preprocessing, lalu menjalankan
+metodologi **Training Task 1 dan Task 2 sampai evaluasi**. Kode training ada di
+repo ini:
+
+- `notebooks/05_task1_experiments.ipynb` — Task 1 C1-C4.
+- `notebooks/06_task2_experiments.ipynb` — Task 2 C1-C4.
+- `scripts/run_task2_configs.py` — runner Task 2 C1-C4 satu perintah.
+- `reports/experiments/` — laporan dan artefak hasil acuan.
+
+> Penting: file tensor `data/processed/*.npy` / `*.npz` dan folder
+> `checkpoints/` **tidak** masuk Git. Artefak data diambil dari GitHub Release
+> atau folder `dist/`. Checkpoint dibuat ulang dengan notebook training.
 
 ## 1. Yang diterima
 
@@ -18,41 +28,49 @@ Dataset pilot:
 Data besar ada di `data/processed/`, tetapi file `.npy`/`.npz` tidak masuk Git.
 Distribusinya lewat GitHub Release atau folder `dist/`.
 
+Hasil training acuan (berkas kecil) ada di `reports/experiments/`:
+
+- `T1-C1_seed42/` … `T1-C4_seed42/` — metrik, history, config, figure.
+- `T2-C1_seed42/` … `T2-C4_seed42/` — metrik, history, config, figure.
+- `task1_comparison.md`, `task2_config_comparison.md`, `EXPERIMENT_REPORT.md`.
+
+Checkpoint `best.pt` **tidak** ikut Git; buat ulang lewat notebook (bagian 13-15).
+
 Yang **tidak** diperlukan:
 
 - dataset mentah 18 GB,
-- regenerate preprocessing,
-- notebook lama (sudah dihapus; arsip di branch `01-preprocessing`),
-- HTML lama (sudah dihapus; gunakan `reports/preprocessing_report_current.html`).
+- regenerate preprocessing (kecuali memang ingin mengulang pipeline),
+- notebook/HTML lama (arsip di branch `01-preprocessing`).
 
 ## 2. Prasyarat
 
-- Python 3.11 atau lebih baru; pipeline diuji di Python 3.14.
+- Python 3.11 (dipakai untuk hasil acuan; pipeline preprocessing juga diuji di
+  Python 3.14).
 - Git.
 - Ruang disk sekitar 5 GB jika zip dan hasil ekstrak disimpan bersamaan.
-- GPU opsional; CPU masih bisa untuk model kecil pada 25 piece.
-- PyTorch/torchvision belum ada di `requirements.txt`; training perlu memasangnya
-  terpisah.
+- GPU opsional; CPU masih bisa untuk model kecil pada 25 piece. Task 1 acuan
+  dijalankan di CPU (±28 menit untuk C1). Task 2 C2-C4 memakai GPU.
+- PyTorch/torchvision belum ada di `requirements.txt`; training perlu
+  memasangnya terpisah.
+- Runner notebook butuh `nbformat` dan `nbclient` (plus kernel Jupyter).
 
 ## 3. Ambil source code
-
-Sementara ini pakai branch kerja:
 
 ```powershell
 git clone https://github.com/violaherfinap/msmd-learning.git
 cd msmd-learning
-git checkout feature/preprocessing-dhea
 ```
 
-Commit terakhir preprocessing:
+Pakai branch yang memuat notebook training dan runner:
 
-```text
-dfa4fa5 feat: complete task1/task2 preprocessing and validation
+```powershell
+git checkout main
 ```
 
+Kalau branch `main` belum memuat `notebooks/05_task1_experiments.ipynb`,
+`notebooks/06_task2_experiments.ipynb`, dan `scripts/run_task2_configs.py`,
+minta branch kerja terbaru ke pemilik repo (mis. `feature/final-config`).
 Kalau repo private, minta akses collaborator.
-
-Setelah PR ke `dev` selesai, teman bisa memakai branch `dev` atau `main`.
 
 ## 4. Download artefak
 
@@ -118,6 +136,7 @@ msmd-learning\data\processed\data\processed\audio_windows_train.npy
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
+python -m pip install nbformat nbclient jupyter
 ```
 
 Pasang PyTorch sesuai mesin:
@@ -126,7 +145,11 @@ Pasang PyTorch sesuai mesin:
 python -m pip install torch torchvision
 ```
 
-Ikuti instruksi resmi PyTorch jika butuh versi CUDA tertentu.
+Ikuti instruksi resmi PyTorch jika butuh versi CUDA tertentu:
+
+```powershell
+python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
+```
 
 ## 7. Verifikasi
 
@@ -209,7 +232,17 @@ sebelum training.
 | `task2_class_map.json` | mapping kelas |
 | `templates_task2.npz` | hanya untuk generasi, bukan training |
 
-## 10. Loader Task 1
+## 10. Normalisasi
+
+- `score_crops`: `(pixel / 255 - 0.8936307) / 0.2651336`.
+- `system_crops`: `(pixel / 255 - 0.9099208) / 0.2053268`.
+- `score_pages`: `(pixel / 255 - 0.9429144) / 0.1269404`.
+- `audio_windows`: sudah normalized; jangan normalisasi ulang.
+- `error_windows`: sudah normalized; jangan normalisasi ulang.
+
+Gunakan `norm_stats_note.json` dan `norm_stats_task1.json` sebagai acuan angka.
+
+## 11. Loader Task 1
 
 ```python
 from pathlib import Path
@@ -240,7 +273,7 @@ Aturan:
 - Jangan split ulang secara acak; gunakan split yang tersedia.
 - Untuk evaluasi retrieval, ranking kandidat per `query_id`.
 
-## 11. Loader Task 2
+## 12. Loader Task 2
 
 ```python
 from pathlib import Path
@@ -265,38 +298,139 @@ Aturan:
 - Jangan split baris secara acak; gunakan split piece yang sudah ada.
 - `templates_task2.npz` tidak perlu untuk training classifier.
 
-## 12. Normalisasi
+## 13. Training Task 1 (C1-C4)
 
-- `score_crops`: `(pixel / 255 - 0.8936307) / 0.2651336`.
-- `system_crops`: `(pixel / 255 - 0.9099208) / 0.2053268`.
-- `score_pages`: `(pixel / 255 - 0.9429144) / 0.1269404`.
-- `audio_windows`: sudah normalized; jangan normalisasi ulang.
-- `error_windows`: sudah normalized; jangan normalisasi ulang.
+Notebook: `notebooks/05_task1_experiments.ipynb`.
 
-Gunakan `norm_stats_note.json` dan `norm_stats_task1.json` sebagai acuan angka.
+1. Buka notebook dari root repo (atau folder `notebooks/`).
+2. Jalankan sel import, lalu sel konfigurasi.
+3. Set parameter di sel `VARIANT`:
 
-## 13. Saran baseline training
+   ```python
+   VARIANT = "C1"  # C1 | C2 | C3 | C4
+   SEED = 42
+   OVERWRITE = False
+   RUN_SUFFIX = ""  # mis. "-gpu" untuk run GPU tanpa menimpa hasil lama
+   ```
 
-Karena ini pilot, mulai dari model kecil.
+4. Jalankan semua sel sampai selesai. Notebook menulis:
+   - `reports/experiments/T1-<VARIANT>_seed<SEED>/`
+   - `checkpoints/T1-<VARIANT>_seed<SEED>/best.pt`
 
-### Task 2 dulu
+**Wajib jalankan C1 lebih dulu.** Checkpoint `T1-C1_seed42/best.pt` adalah
+backbone untuk semua eksperimen Task 2. C2-C4 opsional untuk perbandingan.
 
-- Input `[1, 42, 92]`.
-- CNN 2D kecil, 3 blok konvolusi, global average pooling, linear 4 kelas.
-- Loss cross-entropy.
-- Metrik: accuracy, macro F1, per-class precision/recall, confusion matrix.
-- Tuning hanya di val; test sekali di akhir.
+Catatan:
 
-### Task 1
+- Default notebook memakai CPU agar hasil Gate A reproducible (±28 menit C1).
+- Untuk GPU, set `device="cuda"` di `BASE_CONFIG` dan `RUN_SUFFIX="-gpu"`.
+- Jangan ubah CCA (`alpha=0.05`, `warmup_steps=200`, `r1=r2=rT=1e-3`); notebook
+  punya assertion untuk ini.
 
-- Audio encoder + system image encoder.
-- Skor dot product atau pair classifier.
-- Metrik: Recall@1, Recall@5, MRR per `query_id`.
-- Tuning hanya di val; test sekali di akhir.
+## 14. Training Task 2 (C1-C4)
 
-Gunakan batch kecil dulu, `mmap_mode="r"`, dan seed tetap.
+Prasyarat: `checkpoints/T1-C1_seed42/best.pt` sudah ada.
 
-## 14. Batasan yang harus ditulis di laporan
+### Cara cepat (satu perintah)
+
+```powershell
+python scripts\run_task2_configs.py
+```
+
+Runner menjalankan C1, C2, C3, C4 berurutan:
+
+- `C1` memakai ulang `checkpoints/T2-baseline_seed42/best.pt` bila ada; kalau
+  tidak ada, C1 dilatih ulang dari backbone Task 1.
+- `C2` frozen encoder, `C3` basic fusion, `C4` pitch-holdout.
+- Log per config dan notebook hasil eksekusi ditulis ke `logs/training/`.
+
+Opsi berguna:
+
+```powershell
+# Hanya sebagian config
+python scripts\run_task2_configs.py --configs C2 C3 C4
+
+# Paksa retrain C1 (tidak memakai baseline lama)
+python scripts\run_task2_configs.py --configs C1 --no-reuse-c1
+
+# Smoke test kecil sebelum sweep penuh
+python scripts\run_task2_configs.py --configs C4 --mode smoke
+
+# Lihat rencana tanpa menjalankan
+python scripts\run_task2_configs.py --dry-run
+
+# Ganti nama kernel Jupyter bila bukan python311
+python scripts\run_task2_configs.py --kernel python3
+```
+
+Mode:
+
+- `full` (default): pertahankan run yang sudah ada; error bila output sudah ada.
+- `overwrite`: latih ulang dan timpa output.
+- `smoke`: `fast_dev`, menimpa output, untuk cek pipeline.
+
+### Cara manual (lewat notebook)
+
+Buka `notebooks/06_task2_experiments.ipynb`, set sel parameter:
+
+```python
+CONFIG_ID = "C1"  # C1 | C2 | C3 | C4
+SEED = 42
+FAST_DEV = False
+OVERWRITE = False
+REUSE_C1 = True   # C1 saja; set False untuk retrain
+```
+
+Jalankan sel pipeline C1-C4 (jangan jalankan sel "GPU Training Inline" kecuali
+memang ingin eksperimen tambahan). Ulangi untuk setiap `CONFIG_ID`.
+
+Estimasi waktu (GPU, data pilot):
+
+| Config | Estimasi |
+|---|---:|
+| T2-C1 (retrain) | ±15-25 menit |
+| T2-C2 | ±15 menit |
+| T2-C3 | ±20 menit |
+| T2-C4 | ±20-30 menit |
+
+## 15. Daftar checkpoint dan output
+
+Checkpoint yang dibuat (semua di `checkpoints/`, tidak masuk Git):
+
+| Checkpoint | Dibuat oleh | Wajib? |
+|---|---|---|
+| `T1-C1_seed42/best.pt` | Notebook 05, `VARIANT="C1"` | **Ya** (backbone Task 2) |
+| `T1-C2_seed42/best.pt` … `T1-C4_seed42/best.pt` | Notebook 05, C2-C4 | Opsional |
+| `T2-C1_seed42/best.pt` | Runner tanpa baseline, atau notebook 06 `REUSE_C1=False` | Ya untuk C1 retrain |
+| `T2-C2_seed42/best.pt` … `T2-C4_seed42/best.pt` | Runner / notebook 06 | Ya untuk C2-C4 |
+| `T2-baseline_seed42/best.pt` | Baseline Task 2 (opsional, untuk reuse C1) | Opsional |
+
+Output evaluasi:
+
+| Item | Path |
+|---|---|
+| Metrik Task 1 | `reports/experiments/T1-C*_seed42/metrics.json` |
+| Metrik Task 2 | `reports/experiments/T2-C*_seed42/metrics.json` |
+| Perbandingan Task 1 | `reports/experiments/task1_comparison.md` |
+| Perbandingan Task 2 | `reports/experiments/task2_config_comparison.md` |
+| Laporan gabungan | `reports/experiments/EXPERIMENT_REPORT.md` |
+
+## 16. Urutan eksekusi end-to-end
+
+Ringkasan dari clone sampai hasil:
+
+1. Clone repo dan checkout branch yang memuat notebook 05/06 + runner.
+2. Download empat zip Release (atau terima `dist/`).
+3. Extract ke root repo, lalu `python scripts\run_preprocessing.py --verify-only`.
+4. Install `requirements.txt`, `nbformat`, `nbclient`, `jupyter`, dan PyTorch.
+5. Jalankan notebook 05 dengan `VARIANT="C1"`, `SEED=42` → checkpoint Task 1.
+6. (Opsional) Jalankan notebook 05 untuk C2, C3, C4.
+7. Jalankan `python scripts\run_task2_configs.py` → T2-C1..C4 + perbandingan.
+8. Buka `reports/experiments/EXPERIMENT_REPORT.md` dan
+   `task2_config_comparison.md` untuk menulis laporan.
+9. Tulis batasan pilot (bagian 17) di laporan akhir.
+
+## 17. Batasan yang harus ditulis di laporan
 
 - Pilot 25 piece, 24 usable; test hanya 3 piece.
 - Hasil belum bisa diklaim untuk seluruh MSMD 697 piece.
@@ -307,8 +441,9 @@ Gunakan batch kecil dulu, `mmap_mode="r"`, dan seed tetap.
 - `insert` bisa menambah pitch yang sudah ada.
 - `norm_stats_note.json` punya field legacy `segment_frames=100`; artifact window
   sekarang 42 frame. Field itu tidak dipakai loader.
+- Semua hasil acuan memakai satu seed (42); variansi antar-seed belum diukur.
 
-## 15. Troubleshooting
+## 18. Troubleshooting
 
 ### `audio_windows_train.npy` tidak ditemukan
 
@@ -316,13 +451,34 @@ Zip belum diekstrak ke root repo, atau ekstraksi terjadi di folder yang salah.
 
 ### `Validation failed`
 
-Cek:
-
 ```powershell
 python scripts\run_preprocessing.py --verify-only
 ```
 
 Pastikan semua zip diekstrak dan tidak ada file yang terpotong.
+
+### Runner gagal karena kernel tidak ditemukan
+
+Cek kernel yang tersedia:
+
+```powershell
+jupyter kernelspec list
+```
+
+Jalankan ulang dengan nama kernel yang benar:
+
+```powershell
+python scripts\run_task2_configs.py --kernel <nama-kernel>
+```
+
+### `FileNotFoundError: ...T1-C1_seed42/best.pt`
+
+Backbone Task 1 belum dibuat. Jalankan notebook 05 dengan `VARIANT="C1"`
+terlebih dahulu (bagian 13).
+
+### `RuntimeError: Run T2-C* sudah ada`
+
+Output run sudah ada. Pakai `--mode overwrite` untuk menimpa, atau ganti seed.
 
 ### GPU tidak terdeteksi
 
@@ -346,24 +502,27 @@ Curigai overfit atau leakage. Cek:
 - test tidak dipakai untuk tuning,
 - tidak ada performance dari piece yang sama di dua split.
 
-## 16. Checklist teman
+## 19. Checklist teman
 
-- [ ] Clone branch `feature/preprocessing-dhea`.
+- [ ] Clone branch yang memuat notebook 05/06 dan `scripts/run_task2_configs.py`.
 - [ ] Download empat zip Release atau terima folder `dist/`.
 - [ ] Extract ke root repo.
 - [ ] `Test-Path data\processed\audio_windows_train.npy` bernilai `True`.
-- [ ] Install `requirements.txt`.
-- [ ] Install PyTorch.
+- [ ] Install `requirements.txt`, `nbformat`, `nbclient`, `jupyter`, PyTorch.
 - [ ] `python scripts\run_preprocessing.py --verify-only` → `ok: true`.
 - [ ] Buka `reports/qa_v2/`.
-- [ ] Mulai loader Task 2.
-- [ ] Latih baseline Task 2.
-- [ ] Setelah itu baseline Task 1.
-- [ ] Jangan commit `.npy`/`.npz`.
+- [ ] Jalankan notebook 05 `VARIANT="C1"` → `checkpoints/T1-C1_seed42/best.pt`.
+- [ ] (Opsional) Jalankan notebook 05 untuk C2-C4.
+- [ ] Jalankan `python scripts\run_task2_configs.py`.
+- [ ] Cek `reports/experiments/task2_config_comparison.md` dan `EXPERIMENT_REPORT.md`.
+- [ ] Jangan commit `.npy`/`.npz`/`checkpoints/`.
 - [ ] Tulis batasan pilot 25 piece di laporan.
 
-## 17. Dokumen acuan
+## 20. Dokumen acuan
 
+- `reports/experiments/EXPERIMENT_REPORT.md`
+- `reports/experiments/FULL_CONFIG_TASK1_TASK2.md`
+- `reports/experiments/RENCANA_TASK1_TASK2.md`
 - `reports/preprocessing_report_current.html`
 - `reports/PREPROCESSING_SUMMARY.md`
 - `reports/qa_v2/qa_summary.json`
@@ -371,6 +530,9 @@ Curigai overfit atau leakage. Cek:
 - `reports/validation_preprocessing.json`
 - `data/processed/manifest_preprocessing.json`
 - `data/processed/SHA256SUMS.txt`
+- `notebooks/05_task1_experiments.ipynb`
+- `notebooks/06_task2_experiments.ipynb`
+- `scripts/run_task2_configs.py`
 
 Dokumen/HTML lama sudah dihapus dan diarsipkan di branch `01-preprocessing`.
 Jangan dipakai sebagai acuan current.

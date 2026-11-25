@@ -85,9 +85,41 @@ def exclude_no_mung(
     )
 
 
-def choose_perfs(perfs_list: list[dict[str, Any]], split: str, k: int) -> list[dict[str, Any]]:
+def choose_perfs(
+    perfs_list: list[dict[str, Any]],
+    split: str,
+    k: int,
+    eval_k: int | None = None,
+) -> list[dict[str, Any]]:
     if split != "train":
-        return list(perfs_list)
+        limit = int(eval_k or 0)
+        if limit <= 0 or len(perfs_list) <= limit:
+            return list(perfs_list)
+        # Cap evaluation performances per piece (diversify soundfonts first)
+        # so val/test do not explode on pieces with many performances.
+        ranked = sorted(
+            perfs_list,
+            key=lambda row: (
+                abs((float(row["tempo"]) if pd.notna(row["tempo"]) else 1000.0) - 1000.0),
+                str(row["soundfont"]),
+                str(row["perf_name"]),
+            ),
+        )
+        chosen: list[dict[str, Any]] = []
+        seen_soundfonts: set[str] = set()
+        for row in ranked:
+            soundfont = str(row["soundfont"])
+            if soundfont not in seen_soundfonts:
+                chosen.append(row)
+                seen_soundfonts.add(soundfont)
+                if len(chosen) >= limit:
+                    break
+        for row in ranked:
+            if len(chosen) >= limit:
+                break
+            if all(row["perf_name"] != item["perf_name"] for item in chosen):
+                chosen.append(row)
+        return chosen[:limit]
     ranked = sorted(
         perfs_list,
         key=lambda row: (

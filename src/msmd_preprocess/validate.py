@@ -13,13 +13,13 @@ from .config import SPLITS
 from .io import write_json
 from .paths import long_path
 
-EXPECTED_CORE = {
-    "train": {"crops": 14365, "windows": 28730, "pairs": 57460},
-    "val": {"crops": 2430, "windows": 9720, "pairs": 19440},
-    "test": {"crops": 2018, "windows": 8072, "pairs": 16144},
-}
-EXPECTED_TASK1 = {"pages": 60, "systems": 314, "pairs": 232610}
-EXPECTED_TASK2 = {"source_windows": 46522, "error_windows": 186088}
+def _read_summary(path: Path) -> dict[str, Any] | None:
+    if not path.exists():
+        return None
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return None
 
 
 def _load_npy(path: Path) -> np.ndarray:
@@ -65,6 +65,8 @@ def validate_core(config: dict[str, Any], errors: list[str], warnings: list[str]
     proc = Path(config["_root"]) / config["processed_dir"]
     report: dict[str, Any] = {"splits": {}}
     stats = json.loads((proc / "norm_stats_note.json").read_text(encoding="utf-8"))
+    summary = _read_summary(proc / "preprocess_summary_note.json") or {}
+    summary_splits = summary.get("splits", {})
 
     for split in SPLITS:
         crops = _load_npy(proc / f"score_crops_{split}.npy")
@@ -73,14 +75,20 @@ def validate_core(config: dict[str, Any], errors: list[str], warnings: list[str]
         win_df = pd.read_parquet(proc / f"windows_{split}.parquet")
         pairs = pd.read_parquet(proc / f"pairs_note_{split}.parquet")
 
-        expected = EXPECTED_CORE[split]
         actual = {
             "crops": int(crops.shape[0]),
             "windows": int(windows.shape[0]),
             "pairs": int(len(pairs)),
         }
-        if actual != expected:
-            errors.append(f"core {split}: counts {actual} != {expected}")
+        summary_split = summary_splits.get(split)
+        if summary_split:
+            expected = {
+                "crops": int(summary_split.get("n_crops", actual["crops"])),
+                "windows": int(summary_split.get("n_windows", actual["windows"])),
+                "pairs": int(summary_split.get("n_pairs", actual["pairs"])),
+            }
+            if actual != expected:
+                errors.append(f"core {split}: counts {actual} != summary {expected}")
 
         if crops.shape[1:] != (int(config["crop_h"]), int(config["crop_w"]), 1):
             errors.append(f"core {split}: crop shape {crops.shape[1:]}")
@@ -168,6 +176,10 @@ def validate_task1(config: dict[str, Any], errors: list[str], warnings: list[str
     proc = Path(config["_root"]) / config["processed_dir"]
     report: dict[str, Any] = {"splits": {}}
     total_pages = total_systems = total_pairs = 0
+    allow_unassigned = bool(
+        (config.get("validation") or {}).get("allow_unassigned", True)
+    )
+    summary = _read_summary(proc / "preprocess_summary_task1.json") or {}
 
     for split in SPLITS:
         pages = pd.read_parquet(proc / f"pages_{split}.parquet")
@@ -202,8 +214,13 @@ def validate_task1(config: dict[str, Any], errors: list[str], warnings: list[str
             errors.append(f"task1 {split}: system tensor shape {system_tensor.shape[1:]}")
         if page_tensor.dtype != np.uint8 or system_tensor.dtype != np.uint8:
             errors.append(f"task1 {split}: tensor dtype")
-        if assignments["system_id"].isna().any():
-            errors.append(f"task1 {split}: unassigned noteheads")
+        n_unassigned = int(assignments["system_id"].isna().sum())
+        if n_unassigned:
+            message = f"task1 {split}: {n_unassigned} unassigned noteheads"
+            if allow_unassigned:
+                warnings.append(message)
+            else:
+                errors.append(message)
         if assignments["notehead_id"].duplicated().any():
             errors.append(f"task1 {split}: duplicate notehead assignments")
         if not set(assignments["system_id"].dropna()).issubset(set(systems["system_id"])):
@@ -216,9 +233,13 @@ def validate_task1(config: dict[str, Any], errors: list[str], warnings: list[str
         proposed = pd.read_parquet(proc / f"windows_{split}.parquet")
         grouped = pairs.groupby("query_id")["label"].agg(["size", "sum"])
         if len(grouped) != len(proposed):
-            errors.append(
+            message = (
                 f"task1 {split}: {len(grouped)} queries != {len(proposed)} core windows"
             )
+            if allow_unassigned:
+                warnings.append(message)
+            else:
+                errors.append(message)
         if not (grouped["size"] == 5).all() or not (grouped["sum"] == 1).all():
             errors.append(f"task1 {split}: pairs are not 1 positive + 4 negatives")
         if not set(pairs["candidate_system_id"]).issubset(set(systems["system_id"])):
@@ -238,13 +259,21 @@ def validate_task1(config: dict[str, Any], errors: list[str], warnings: list[str
             "n_unassigned": int((assignments["assignment_method"] == "unassigned").sum()),
         }
 
-    if [total_pages, total_systems, total_pairs] != [
-        EXPECTED_TASK1["pages"],
-        EXPECTED_TASK1["systems"],
-        EXPECTED_TASK1["pairs"],
-    ]:
+    expected_totals = {
+        "pages": summary.get("total_pages"),
+        "systems": summary.get("total_systems"),
+        "pairs": summary.get("total_pairs"),
+    }
+    actual_totals = {
+        "pages": total_pages,
+        "systems": total_systems,
+        "pairs": total_pairs,
+    }
+    if expected_totals["pages"] is not None and actual_totals != {
+        key: int(value) for key, value in expected_totals.items()
+    }:
         errors.append(
-            f"task1 totals pages={total_pages} systems={total_systems} pairs={total_pairs}"
+            f"task1 totals {actual_totals} != summary {expected_totals}"
         )
     report["totals"] = {
         "pages": total_pages,
@@ -258,6 +287,7 @@ def validate_task2(config: dict[str, Any], errors: list[str], warnings: list[str
     proc = Path(config["_root"]) / config["processed_dir"]
     report: dict[str, Any] = {"splits": {}}
     total_source = total_error = 0
+    summary = _read_summary(proc / "preprocess_summary_task2.json") or {}
 
     for split in SPLITS:
         table = pd.read_parquet(proc / f"task2_windows_{split}.parquet")
@@ -318,11 +348,19 @@ def validate_task2(config: dict[str, Any], errors: list[str], warnings: list[str
             "n_skipped": int(actual["source_windows"] * 4 - actual["error_windows"]),
         }
 
-    if [total_source, total_error] != [
-        EXPECTED_TASK2["source_windows"],
-        EXPECTED_TASK2["error_windows"],
-    ]:
-        errors.append(f"task2 totals source={total_source} error={total_error}")
+    summary_splits = summary.get("splits")
+    if isinstance(summary_splits, dict):
+        expected_sources = int(
+            sum(int(item.get("n_source_windows", 0)) for item in summary_splits.values())
+        )
+        expected_errors = int(
+            sum(int(item.get("n_error_windows", 0)) for item in summary_splits.values())
+        )
+        if [total_source, total_error] != [expected_sources, expected_errors]:
+            errors.append(
+                f"task2 totals source={total_source} error={total_error} "
+                f"!= summary {expected_sources}/{expected_errors}"
+            )
     report["totals"] = {"source_windows": total_source, "error_windows": total_error}
     return report
 

@@ -83,6 +83,9 @@ def build_split(config: dict[str, Any], split: str) -> dict[str, Any]:
 
     noteheads = pd.read_parquet(proc_dir / f"noteheads_{split}.parquet")
     windows = pd.read_parquet(proc_dir / f"windows_{split}.parquet")
+    noteheads_by_page = {
+        str(page_id): frame for page_id, frame in noteheads.groupby("page_id")
+    }
 
     page_rows: list[dict[str, Any]] = []
     system_rows: list[dict[str, Any]] = []
@@ -189,7 +192,9 @@ def build_split(config: dict[str, Any], split: str) -> dict[str, Any]:
             }
         )
 
-        page_noteheads = noteheads[noteheads["page_id"] == page_id]
+        page_noteheads = noteheads_by_page.get(page_id)
+        if page_noteheads is None or page_noteheads.empty:
+            page_noteheads = noteheads.iloc[0:0]
         paths = [
             MplPath(polygon[:, [1, 0]]) for polygon in systems
         ]
@@ -272,6 +277,42 @@ def build_split(config: dict[str, Any], split: str) -> dict[str, Any]:
         if row["system_id"] is not None
     }
 
+    # Cross-piece candidate pools do not depend on the query beyond its piece;
+    # cache them so full-dataset runs do not rebuild an O(#systems) list for
+    # every window.
+    cross_by_piece: dict[str, list[dict[str, Any]]] = {
+        piece: [item for item in all_systems if item["piece"] != piece]
+        for piece in systems_by_piece
+    }
+
+    def sample_candidates(
+        rng: np.random.Generator,
+        pool: list[dict[str, Any]],
+        count: int,
+        chosen: set[str],
+    ) -> list[dict[str, Any]]:
+        if count <= 0 or not pool:
+            return []
+        picked: list[dict[str, Any]] = []
+        max_attempts = max(20, count * 40)
+        attempts = 0
+        while len(picked) < count and attempts < max_attempts:
+            item = pool[int(rng.integers(len(pool)))]
+            attempts += 1
+            if item["system_id"] in chosen:
+                continue
+            chosen.add(item["system_id"])
+            picked.append(item)
+        if len(picked) < count:
+            for item in pool:
+                if len(picked) >= count:
+                    break
+                if item["system_id"] in chosen:
+                    continue
+                chosen.add(item["system_id"])
+                picked.append(item)
+        return picked
+
     rng = np.random.default_rng(int(config["seed"]) + SPLIT_OFFSET[split] + 100)
     pair_rows: list[dict[str, Any]] = []
     skipped_queries = 0
@@ -289,24 +330,19 @@ def build_split(config: dict[str, Any], split: str) -> dict[str, Any]:
             for item in systems_by_page.get(positive["page_id"], [])
             if item["system_id"] != positive_id
         ]
-        for item in choose_candidates(rng, same_page, 2, chosen):
-            chosen.add(item["system_id"])
+        for item in sample_candidates(rng, same_page, 2, chosen):
             candidates.append((item, "same_page"))
 
         same_piece = [
             item
             for item in systems_by_piece.get(positive["piece"], [])
-            if item["page_id"] != positive["page_id"] and item["system_id"] not in chosen
+            if item["page_id"] != positive["page_id"]
         ]
-        for item in choose_candidates(rng, same_piece, 1, chosen):
-            chosen.add(item["system_id"])
+        for item in sample_candidates(rng, same_piece, 1, chosen):
             candidates.append((item, "same_piece_other_page"))
 
-        cross_piece = [
-            item for item in all_systems if item["piece"] != positive["piece"]
-        ]
-        for item in choose_candidates(rng, cross_piece, 1, chosen):
-            chosen.add(item["system_id"])
+        cross_piece = cross_by_piece.get(positive["piece"], [])
+        for item in sample_candidates(rng, cross_piece, 1, chosen):
             candidates.append((item, "cross_piece"))
 
         if len(candidates) < negatives_per_positive:
@@ -314,8 +350,7 @@ def build_split(config: dict[str, Any], split: str) -> dict[str, Any]:
                 item for item in all_systems if item["system_id"] not in chosen
             ]
             need = negatives_per_positive - len(candidates)
-            for item in choose_candidates(rng, remaining, need, chosen):
-                chosen.add(item["system_id"])
+            for item in sample_candidates(rng, remaining, need, chosen):
                 candidates.append((item, "other"))
 
         pair_rows.append(

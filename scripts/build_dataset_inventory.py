@@ -51,9 +51,15 @@ def has_mung(piece_dir: Path) -> bool:
 
 
 def main() -> None:
+    import argparse
+
     repo_root = Path(__file__).resolve().parents[1]
-    raw_dir = repo_root / "msmd_aug_v1-1_no-audio"
-    out_dir = repo_root / "data" / "processed"
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--raw-dir", type=Path, default=repo_root / "msmd_aug_v1-1_no-audio")
+    parser.add_argument("--out-dir", type=Path, default=repo_root / "data" / "processed")
+    args = parser.parse_args()
+    raw_dir = args.raw_dir
+    out_dir = args.out_dir
     out_dir.mkdir(parents=True, exist_ok=True)
 
     if not raw_dir.is_dir():

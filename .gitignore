@@ -1,6 +1,7 @@
 # Dataset and large artifacts
 msmd_aug_v1-1_no-audio/
 msmd_aug_v1-1_no-audio.zip
+data/data-sebagian/
 data/backups/
 logs/
 *.tmp
@@ -29,6 +30,9 @@ venv/
 
 # Local run artifacts
 checkpoints/
+
+# Local config overrides (generated at runtime on Kaggle)
+configs/*.local.yaml
 
 # Notebook / Jupyter
 .ipynb_checkpoints/

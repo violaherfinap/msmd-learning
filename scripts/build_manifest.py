@@ -74,8 +74,14 @@ def collect(config: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def main() -> None:
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", default=None, help="Path to YAML config")
+    args = parser.parse_args()
+
     logging.basicConfig(level=logging.INFO, format="%(levelname)s | %(message)s")
-    config = load_config()
+    config = load_config(args.config)
     records = collect(config)
     manifest_path = ROOT / config["processed_dir"] / "manifest_preprocessing.json"
     write_manifest(records, manifest_path, ROOT, config)

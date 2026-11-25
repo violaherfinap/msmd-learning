@@ -29,7 +29,13 @@ def artifact_groups(config: dict[str, Any]) -> dict[str, list[Path]]:
                 proc / f"audio_windows_{split}.npy",
             ]
         )
-    core.extend([proc / "norm_stats_note.json", proc / "preprocess_summary_note.json"])
+    core.extend(
+        [
+            proc / "norm_stats.json",
+            proc / "norm_stats_note.json",
+            proc / "preprocess_summary_note.json",
+        ]
+    )
 
     task1: list[Path] = []
     for split in SPLITS:
@@ -63,9 +69,10 @@ def artifact_groups(config: dict[str, Any]) -> dict[str, list[Path]]:
     )
 
     meta = [
-        root / "data" / "subset_pieces.csv",
-        root / "data" / "subset_performances.csv",
-        root / "data" / "splits.csv",
+        root / config["subset_pieces"],
+        root / config["subset_performances"],
+        root / config["splits"],
+        root / config["norm_stats"],
         root / "configs" / "preprocess.yaml",
         root / "requirements.txt",
         root / "README.md",
