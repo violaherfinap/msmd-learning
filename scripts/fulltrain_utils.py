@@ -81,6 +81,15 @@ def resolve_data_dir(root: str | Path, require: Sequence[str] = ()) -> Path:
             root / "data" / "processed",
         ]
     )
+    input_root = Path("/kaggle/input")
+    if input_root.is_dir():
+        for pattern in (
+            "datasets/*/*/processed",
+            "datasets/*/*/*/processed",
+            "*/processed",
+            "*/*/processed",
+        ):
+            candidates.extend(sorted(input_root.glob(pattern)))
     for candidate in candidates:
         if candidate.is_dir() and all((candidate / name).exists() for name in require):
             return candidate

@@ -41,7 +41,9 @@ def piece_metadata(piece: str) -> dict[str, str]:
 
 def parse_performance_name(piece: str, perf_name: str) -> tuple[float | None, str]:
     """Best-effort parse of ``tempo`` and ``soundfont`` from a performance name."""
-    marker = "_tempo-"
+    # Works for both the original ``<piece>_tempo-...`` names and the shortened
+    # ``tempo-...`` names produced by ``scripts/shorten_msmd_paths.py``.
+    marker = "tempo-"
     index = perf_name.find(marker)
     rest = perf_name[index + len(marker):] if index >= 0 else ""
     tempo_raw, _, soundfont = rest.partition("_")

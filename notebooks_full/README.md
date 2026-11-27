@@ -26,31 +26,49 @@ Script pendukung (di root repo):
 
 ## Prasyarat Kaggle
 
-1. Upload raw dataset sebagai Kaggle Dataset, mis. `msmd-aug-v1-1-no-audio`.
-2. Upload repo ini (tanpa `data/processed/*.npy`, `checkpoints/`, `logs/`)
-   sebagai Kaggle Dataset, mis. `msmd-code`.
-3. (Opsional, untuk publish) set secret `KAGGLE_USERNAME` dan `KAGGLE_KEY`.
-4. Tiap notebook: accelerator **GPU T4 x2**; `00` butuh **Internet ON**.
+Notebook `00`/`01`/`02` bersifat **self-contained**: kode preprocessing dan
+training sudah ditanam di cell pertama (payload base64). Jadi **cukup upload
+raw dataset**; tidak perlu dataset kode `msmd-code`.
 
-Notebook akan mencari kode di `MSMD_CODE`, `/kaggle/input/msmd-code`,
-`/kaggle/input/msmd-learning`, atau root repo yang berisi
-`scripts/baseline_dorfer.py`.
+1. Upload raw dataset sebagai Kaggle Dataset, mis. `msmd-uploud`
+   (folder yang langsung berisi `<piece>/scores` dan `<piece>/performances`).
+2. (Opsional, untuk publish) set secret `KAGGLE_USERNAME` dan `KAGGLE_KEY`.
+3. Tiap notebook: accelerator **GPU T4 x2**; `00` butuh **Internet ON**
+   (install paket yang kurang + publish dataset).
+
+`00` mempublish hasil preprocessing sebagai dataset `msmd-proc-full`; `01`
+mempublish checkpoint Task 1 C1 sebagai `msmd-t1-full`. Notebook training
+tinggal attach `msmd-proc-full` (dan `msmd-t1-full` untuk `02`).
+
+Raw dataset dideteksi otomatis dari `MSMD_RAW`, `configs/preprocess_kaggle.yaml`,
+`/kaggle/input/msmd-aug-v1-1-no-audio`, dan path dataset Kaggle
+`/kaggle/input/datasets/*/*/*`. Set `MSMD_RAW` bila deteksi gagal.
+
+Payload ditanam oleh `scripts/embed_notebook_code.py`. Jalankan ulang skrip itu
+setiap kali `scripts/`, `src/`, atau `configs/` berubah:
+
+```bash
+python scripts/embed_notebook_code.py
+```
 
 ## Variabel environment
 
 | Variabel | Default | Fungsi |
 |---|---|---|
-| `MSMD_CODE` | `/kaggle/input/msmd-code` | Lokasi repo (notebook 00) |
-| `MSMD_ROOT` | auto | Root repo untuk notebook training |
+| `MSMD_WORK` | `/kaggle/working/msmd-learning` | Lokasi ekstrak payload kode |
 | `MSMD_RAW` | auto-detect | Folder yang langsung berisi `<piece>/` |
 | `MSMD_DATA` | `/kaggle/input/msmd-proc-full/processed` | Artefak hasil preprocessing |
 | `MSMD_OUT` | `/kaggle/working` | Tempat `reports/experiments_full` dan `checkpoints_full` |
+| `MSMD_PUBLISH_MODE` | `zip` | `--dir-mode` untuk `kaggle datasets create` |
+| `MSMD_REBUILD_INVENTORY` | `1` | `0` = pakai inventory yang ada |
+
+`MSMD_CODE`/`MSMD_ROOT` tidak lagi diperlukan karena kode sudah ditanam.
 
 ## Alur
 
 ### 1. `00_preprocess_full`
 
-- Menyalin repo ke `/kaggle/working/msmd-learning` (agar writable).
+- Mengekstrak payload kode ke `/kaggle/working/msmd-learning` (agar writable).
 - Auto-detect folder raw; tulis `configs/preprocess_kaggle.local.yaml` (di-ignore).
 - `build_splits.py`: 70/15/15 per `work_group`, tanpa leakage.
 - `compute_norm_stats.py`: statistik audio dari **train saja**.
@@ -59,7 +77,8 @@ Notebook akan mencari kode di `MSMD_CODE`, `/kaggle/input/msmd-code`,
 - Publish menjadi Dataset `msmd-proc-full` (butuh ruang ekstra untuk arsip upload).
 
 Jika publish gagal karena disk, jalankan notebook training di sesi yang sama
-dengan `MSMD_DATA=/kaggle/tmp/processed_full`.
+dengan `MSMD_DATA=/kaggle/tmp/msmd-proc-full/processed` (atau
+`/kaggle/tmp/processed_full` sebelum dipindah).
 
 ### 2. `01_task1_full_gpu`
 
@@ -69,6 +88,7 @@ dengan `MSMD_DATA=/kaggle/tmp/processed_full`.
 - `VAL_EVAL_MAX` membatasi query validasi per epoch (0 = penuh, lebih lambat).
 - Output: `reports/experiments_full/T1-<variant>_seed42-full/` dan
   `checkpoints_full/T1-<variant>_seed42-full/`.
+- Setelah evaluasi, C1 dipublish sebagai Dataset `msmd-t1-full` (butuh secrets).
 
 ### 3. `02_task2_full_gpu`
 

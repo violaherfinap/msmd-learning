@@ -158,8 +158,8 @@ def main() -> None:
             (performances_df["status"] != "complete").sum()
         ),
         "outputs": {
-            "pieces": str(pieces_path.relative_to(repo_root)),
-            "performances": str(performances_path.relative_to(repo_root)),
+            "pieces": os.path.relpath(os.path.abspath(pieces_path), repo_root),
+            "performances": os.path.relpath(os.path.abspath(performances_path), repo_root),
         },
     }
 

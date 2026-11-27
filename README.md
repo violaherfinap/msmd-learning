@@ -234,8 +234,10 @@ dataset** (raw ±18 GB; 586 piece lengkap dengan MuNG), gunakan folder
 Prasyarat di Kaggle:
 
 - Dataset raw `msmd_aug_v1-1_no-audio` (upload manual).
-- Dataset kode `msmd-code` (repo ini tanpa artefak besar).
-- Secret `KAGGLE_USERNAME` / `KAGGLE_KEY` untuk mempublish dataset processed.
+- Secret `KAGGLE_USERNAME` / `KAGGLE_KEY` untuk mempublish dataset processed
+  dan checkpoint Task 1.
+- Notebook `notebooks_full/` bersifat **self-contained**: kode sudah ditanam,
+  jadi tidak perlu dataset kode `msmd-code`.
 
 Alur:
 

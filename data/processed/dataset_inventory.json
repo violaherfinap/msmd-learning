@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-08T09:20:25.595826+00:00",
-  "raw_dir": "D:\\SEMESTER 5\\Machine Learning\\msmd-learning\\msmd_aug_v1-1_no-audio",
+  "generated_at": "2026-11-25T11:00:55.088763+00:00",
+  "raw_dir": "E:\\SMT 5\\ML\\Projek-Dofter-Full\\msmd-learning\\dist\\msmd",
   "feature_files": {
     "spec": ".flac_spec.npy",
     "midi": ".flac_midi.npy",

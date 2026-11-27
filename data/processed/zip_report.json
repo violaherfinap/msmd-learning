@@ -1,0 +1,18 @@
+{
+  "tree": "E:\\SMT 5\\ML\\Projek-Dofter-Full\\msmd-learning\\dist\\msmd",
+  "root_name": "msmd",
+  "limit_bytes": 248,
+  "after": {
+    "files": 66692,
+    "max_bytes": 211,
+    "max_entry": "msmd/Traditional__traditioner_af_swenska_folk_dansar.1.10__traditioner_af_swenska_folk_dansar.1.10/performances/tempo-1000_grand-piano-YDP-20160804/features/tempo-1000_grand-piano-YDP-20160804.flac_durations.npy",
+    "over_limit": 0
+  },
+  "zip": {
+    "files": 66692,
+    "max_bytes": 211,
+    "max_entry": "msmd/Traditional__traditioner_af_swenska_folk_dansar.1.10__traditioner_af_swenska_folk_dansar.1.10/performances/tempo-1000_grand-piano-YDP-20160804/features/tempo-1000_grand-piano-YDP-20160804.flac_durations.npy",
+    "zip_bytes": 18168211888
+  },
+  "zip_only": true
+}
