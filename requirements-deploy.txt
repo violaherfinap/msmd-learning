@@ -1,0 +1,12 @@
+# Dependencies for the local deployment prototype.
+# Install into a separate environment, e.g.:
+#   python -m venv .venv-deploy
+#   .venv-deploy\Scripts\pip install -r requirements-deploy.txt
+torch>=2.2,<3
+numpy>=2.0,<3
+pandas>=2.2,<4
+pyarrow>=15,<25
+Pillow>=10,<13
+PyYAML>=6,<7
+fastapi>=0.110,<1
+uvicorn>=0.29,<1

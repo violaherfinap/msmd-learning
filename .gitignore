@@ -18,6 +18,7 @@ data/processed/*.joblib
 
 # Large per-sample prediction dumps (regenerate from metrics/config)
 reports/experiments/T2-C*_seed42/test_predictions_*.csv
+reports/baseline_task2_test_predictions.csv
 
 # Python
 __pycache__/
@@ -30,6 +31,11 @@ venv/
 
 # Local run artifacts
 checkpoints/
+training_outputs/
+data/demo_processed/
+data/demo_render/
+deploy/assets/demo/
+deploy/assets/pages/
 
 # Local config overrides (generated at runtime on Kaggle)
 configs/*.local.yaml

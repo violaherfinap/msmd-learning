@@ -1,0 +1,16 @@
+.git
+.venv
+.venv-*
+msmd_aug_v1-1_no-audio
+data/demo_processed
+data/demo_render
+dist
+logs
+checkpoints
+notebooks
+notebooks_full
+notebooks_inline
+reports
+__pycache__
+*.pyc
+*.ipynb

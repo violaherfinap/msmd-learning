@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+
+<html lang="id"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"surface-bright":"#f8f9ff","outline-variant":"#c4c6ce","secondary-fixed":"#ffd9e5","on-background":"#131c28","on-primary-fixed":"#071c36","tertiary-container":"#002516","surface-tint":"#4d5f7d","secondary-container":"#fe6eb0","on-secondary-fixed":"#3e0022","primary-fixed-dim":"#b5c7ea","surface":"#f8f9ff","on-primary":"#ffffff","on-tertiary":"#ffffff","primary-fixed":"#d6e3ff","inverse-surface":"#28313d","on-error":"#ffffff","on-tertiary-container":"#489571","surface-container-lowest":"#ffffff","inverse-primary":"#b5c7ea","on-primary-container":"#7587a7","on-secondary-fixed-variant":"#8a0953","tertiary-fixed-dim":"#88d6af","on-error-container":"#93000a","on-tertiary-fixed":"#002113","on-surface":"#131c28","inverse-on-surface":"#eaf1ff","surface-container-high":"#e0e9f9","primary-container":"#0b1f3a","surface-container-low":"#eff4ff","surface-container":"#e5eeff","surface-variant":"#dae3f4","background":"#f8f9ff","tertiary":"#000904","outline":"#75777e","surface-dim":"#d2daeb","primary":"#000615","tertiary-fixed":"#a4f3ca","surface-container-highest":"#dae3f4","error":"#ba1a1a","on-surface-variant":"#44474d","on-primary-fixed-variant":"#364764","secondary-fixed-dim":"#ffb0ce","on-tertiary-fixed-variant":"#005236","on-secondary-container":"#700042","secondary":"#aa2a6c","error-container":"#ffdad6","on-secondary":"#ffffff"},borderRadius:{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},spacing:{"gutter":"0.75rem","space-lg":"1rem","space-sm":"0.375rem","space-md":"0.75rem","margin":"1rem","space-xl":"1.5rem","space-xs":"0.25rem"},fontFamily:{"body-md":["Inter"],"mono-metric":["JetBrains Mono"],"label-caps":["Inter"],"headline-sm":["Inter"],"body-sm":["Inter"],"label-data":["JetBrains Mono"],"headline-lg":["Inter"],"mono-code":["JetBrains Mono"],"headline-md":["Inter"]},fontSize:{"body-md":["13px",{"lineHeight":"18px","fontWeight":"400"}],"mono-metric":["13px",{"lineHeight":"18px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-caps":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"headline-sm":["14px",{"lineHeight":"20px","fontWeight":"600"}],"body-sm":["12px",{"lineHeight":"16px","fontWeight":"400"}],"label-data":["10px",{"lineHeight":"14px","fontWeight":"500"}],"headline-lg":["20px",{"lineHeight":"28px","fontWeight":"600"}],"mono-code":["11px",{"lineHeight":"16px","fontWeight":"400"}],"headline-md":["16px",{"lineHeight":"24px","fontWeight":"600"}]}}}}</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 w-full z-50 bg-surface-container-lowest border-b border-surface-variant"><div class="h-14 w-full px-margin flex items-center justify-between"><div class="flex items-center gap-space-md"><img alt="MSMD Logo Mark" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrC1dXrjNtMlFFSy2V7GBnblbuoRrTvlyvYXC8MWgvEJXBtKh-gzluXPgUzOTa54J86_R0tbOkdTbgGgV6ucZUu5hRlke1jz8Zrm_vWt2E9KbhZfekpsYawoU2GE29u0l2Igs_MWn1rwiInh_p6OLCUcT6dBQWe8C_lSsJo3KRqjiWC6keFxcDZoWzJK6nNeCfof3RgYRuLinDJNqwMN95COz4Hcv9Ftj7Q8KUTzPOO30Q"/><span class="font-headline-sm text-headline-sm text-primary-container tracking-tight select-none">MSMD Local Demo</span></div><nav class="flex items-center h-full gap-space-lg" data-active-classes="text-primary-container border-b-2 border-secondary font-headline-sm"><a class="h-full flex items-center px-space-xs font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors border-b-2 border-transparent" data-path="task-1-pencocokan" href="#">Task 1 · Pencocokan</a><a class="h-full flex items-center px-space-xs font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors border-b-2 border-transparent" data-path="task-2-deteksi" href="#">Task 2 · Deteksi</a><a class="h-full flex items-center px-space-xs font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors border-b-2 border-transparent" data-path="perbandingan" href="#">Perbandingan</a><a class="h-full flex items-center px-space-xs font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors border-b-2 border-transparent" data-path="tentang" href="#">Tentang</a></nav><div class="flex items-center gap-space-sm"><div class="flex items-center h-space-xl px-space-sm bg-surface-container-low border border-surface-variant rounded"><span class="font-label-caps text-label-caps text-on-surface-variant">Prototipe lokal · CPU</span></div><div class="flex items-center gap-space-xs h-space-xl px-space-sm bg-surface-container-low border border-surface-variant rounded"><span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-container"></span><span class="font-label-caps text-label-caps text-on-surface-variant">Offline</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-14 pb-7 bg-surface min-h-[calc(100vh-1.75rem)]"><div class="flex flex-col w-full">
+<div class="w-full px-margin py-space-md">
+<div class="flex flex-row items-start gap-gutter w-full">
+<!-- LEFT CONTROL RAIL (280px) -->
+<aside class="w-[280px] shrink-0 bg-surface-container-lowest rounded-xl border border-surface-variant p-space-lg flex flex-col gap-space-md">
+<!-- Section: Parameter -->
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-caps text-label-caps text-on-surface-variant">PARAMETER</span>
+</div>
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-caps text-label-caps text-on-surface-variant">Piece</label>
+<div class="flex items-center justify-between border border-surface-variant rounded bg-surface-container-lowest px-2 py-1.5 cursor-pointer hover:border-primary-container transition-colors">
+<span class="font-mono-code text-[12px] leading-tight text-on-surface truncate">HaydnFJ__HOB-XVI-27__iii-presto</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant shrink-0 ml-1">expand_more</span>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-space-xs">
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-caps text-label-caps text-on-surface-variant">Halaman</label>
+<div class="flex items-center justify-between border border-surface-variant rounded bg-surface-container-lowest px-2 py-1.5 cursor-pointer hover:border-primary-container transition-colors">
+<span class="font-mono-code text-[12px] leading-tight text-on-surface">02 <span class="text-on-surface-variant font-normal">/ 04</span></span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant shrink-0">unfold_more</span>
+</div>
+</div>
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-caps text-label-caps text-on-surface-variant">Window audio</label>
+<div class="flex items-center justify-between border border-surface-variant rounded bg-surface-container-lowest px-2 py-1.5 cursor-pointer hover:border-primary-container transition-colors">
+<span class="font-mono-code text-[12px] leading-tight text-on-surface truncate">W-014</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant shrink-0">unfold_more</span>
+</div>
+</div>
+</div>
+<!-- Query Preview Strip -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-on-surface-variant">QUERY</span>
+<span class="font-mono-code text-label-data text-on-surface-variant">00:41.2</span>
+</div>
+<div class="relative w-full h-[54px] bg-[#07152B] rounded border border-surface-variant overflow-hidden flex flex-col justify-between p-1 select-none">
+<!-- Simulated Crisp Log-Mel Spectrogram Frequencies -->
+<div class="absolute inset-0 flex items-end justify-between px-1.5 py-1 opacity-90 pointer-events-none">
+<svg class="w-full h-full" fill="none" preserveaspectratio="none" viewbox="0 0 160 48" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#07152B" height="48" width="160" x="0" y="0"></rect>
+<!-- Low fundamental bins -->
+<path d="M0 38 Q 20 32, 40 37 T 80 34 T 120 39 T 160 36" opacity="0.8" stroke="#489571" stroke-width="2.5"></path>
+<!-- Mid harmonic ripples -->
+<path d="M0 26 Q 25 18, 50 24 T 100 20 T 135 28 T 160 22" opacity="0.75" stroke="#4d5f7d" stroke-width="2"></path>
+<!-- Resonant formants -->
+<path d="M12 12 Q 35 6, 65 14 T 110 8 T 150 15" opacity="0.65" stroke="#88d6af" stroke-width="1.5"></path>
+<!-- High transient bursts -->
+<g fill="#d6e3ff" opacity="0.55">
+<rect height="40" width="2" x="18" y="4"></rect>
+<rect height="36" width="1.5" x="42" y="8"></rect>
+<rect height="38" width="2" x="74" y="6"></rect>
+<rect height="34" width="1.5" x="98" y="10"></rect>
+<rect height="41" width="2.5" x="132" y="3"></rect>
+</g>
+<!-- Energy concentration centers -->
+<circle cx="20" cy="36" fill="#fe6eb0" opacity="0.6" r="3.5"></circle>
+<circle cx="76" cy="34" fill="#fe6eb0" opacity="0.6" r="3.5"></circle>
+<circle cx="134" cy="35" fill="#fe6eb0" opacity="0.7" r="4"></circle>
+</svg>
+</div>
+<div class="relative z-10 flex justify-between items-start text-primary-fixed text-label-data font-mono-code leading-none">
+<span>92 bin</span>
+<span class="text-[9px] text-surface-tint">Log-Mel</span>
+</div>
+<div class="relative z-10 flex justify-between items-end text-primary-fixed text-label-data font-mono-code leading-none">
+<span class="text-[9px] text-surface-tint">44.1 kHz</span>
+<span>42 frame</span>
+</div>
+</div>
+</div>
+<div class="w-full h-px bg-surface-variant my-0.5"></div>
+<!-- Section: Konfigurasi -->
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-caps text-label-caps text-on-surface-variant">KONFIGURASI</span>
+<div class="grid grid-cols-2 gap-1 bg-surface-container-low p-1 rounded-lg border border-surface-variant">
+<button class="px-2 py-1.5 text-left rounded-md bg-primary-container text-on-primary font-headline-sm text-[12px] leading-tight flex items-center justify-between" type="button">
+<span>C1 Baseline</span>
+</button>
+<button class="px-2 py-1.5 text-left rounded-md hover:bg-surface-container text-on-surface font-body-sm text-[12px] leading-tight transition-colors" type="button">
+<span>C2 CCA-off</span>
+</button>
+<button class="px-2 py-1.5 text-left rounded-md hover:bg-surface-container text-on-surface font-body-sm text-[12px] leading-tight transition-colors" type="button">
+<span>C3 Hard-neg</span>
+</button>
+<button class="px-2 py-1.5 text-left rounded-md text-on-surface-variant opacity-45 cursor-not-allowed flex items-center justify-between" disabled="" type="button">
+<span class="font-body-sm text-[12px] leading-tight">C4 Reg</span>
+<span class="material-symbols-outlined text-[13px]">lock</span>
+</button>
+</div>
+<span class="font-mono-code text-[11px] text-on-surface-variant leading-none pl-1">C4: Menunggu pelatihan batch</span>
+</div>
+<div class="w-full h-px bg-surface-variant my-0.5"></div>
+<!-- Section: Cakupan -->
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-caps text-label-caps text-on-surface-variant">CAKUPAN</span>
+<div class="flex flex-col gap-1.5">
+<label class="flex items-center gap-2 cursor-pointer text-body-sm text-on-surface font-body-sm">
+<span class="w-3.5 h-3.5 rounded-full border border-primary-container flex items-center justify-center">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+</span>
+<span>Halaman ini</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer text-body-sm text-on-surface-variant hover:text-on-surface font-body-sm">
+<span class="w-3.5 h-3.5 rounded-full border border-outline flex items-center justify-center"></span>
+<span>5 kandidat</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer text-body-sm text-on-surface-variant hover:text-on-surface font-body-sm">
+<span class="w-3.5 h-3.5 rounded-full border border-outline flex items-center justify-center"></span>
+<span>Seluruh koleksi</span>
+</label>
+</div>
+</div>
+<button class="mt-1 w-full h-10 bg-primary-container text-on-primary font-headline-sm text-headline-sm rounded-lg hover:bg-on-primary-fixed-variant active:bg-primary transition-colors flex items-center justify-center gap-2" type="button">
+<span class="material-symbols-outlined text-[18px]">search</span>
+<span>Cari</span>
+</button>
+<div class="pt-1 flex flex-col gap-0.5">
+<span class="font-mono-code text-[11px] text-on-surface-variant leading-tight">Checkpoint: T1-C1_seed42</span>
+<span class="font-mono-code text-[11px] text-on-surface-variant leading-tight">Weights: best.pt (48.2 MB)</span>
+</div>
+</aside>
+<!-- CENTER CANVAS (~flex-1) -->
+<section class="flex-1 min-w-0 bg-surface-container-lowest rounded-xl border border-surface-variant flex flex-col">
+<!-- Header Canvas -->
+<div class="h-10 px-space-md border-b border-surface-variant flex items-center justify-between bg-surface-container-lowest rounded-t-xl">
+<div class="flex items-center gap-space-sm">
+<span class="font-headline-sm text-headline-sm text-primary-container">Halaman 02 · 5 system</span>
+<span class="font-mono-code text-label-data text-on-surface-variant bg-surface-container px-1.5 py-0.5 rounded">Haydn Presto</span>
+</div>
+<div class="flex items-center gap-1.5">
+<button class="h-7 px-2.5 bg-surface-container-low hover:bg-surface-container border border-surface-variant rounded text-on-surface font-body-sm text-[12px] flex items-center gap-1 transition-colors" id="toggle-boxes" type="button">
+<span class="material-symbols-outlined text-[15px]">layers</span>
+<span>Sembunyikan kotak</span>
+</button>
+<button class="h-7 px-2.5 bg-surface-container-low hover:bg-surface-container border border-surface-variant rounded text-on-surface font-body-sm text-[12px] flex items-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[15px]">zoom_in</span>
+<span>Perbesar</span>
+</button>
+</div>
+</div>
+<!-- Score Sheet Area with Overlaid Systems -->
+<div class="w-full p-space-lg flex flex-col items-center justify-center bg-surface-container-low overflow-x-auto">
+<div class="relative bg-surface-container-lowest border border-surface-variant w-[430px] shadow-none py-6 px-7 flex flex-col gap-5 select-none" id="sheet-wrapper">
+<!-- Page Header Artifact -->
+<div class="flex items-center justify-between pb-1 border-b border-on-surface-variant/20">
+<span class="font-mono-code text-[9px] text-on-surface-variant tracking-wider uppercase">Sonata in G Major, Hob. XVI: 27</span>
+<span class="font-mono-code text-[10px] text-on-surface font-semibold">2</span>
+<span class="font-mono-code text-[9px] text-on-surface-variant">III. Presto</span>
+</div>
+<!-- SYSTEM 1 (Candidate sys-01) -->
+<div class="relative py-1 group transition-all" id="box-sys-01">
+<div class="box-overlay absolute -inset-x-2 -inset-y-1 rounded border-[1.5px] border-dashed border-primary-container/45 bg-transparent pointer-events-none transition-all">
+<span class="absolute top-0.5 left-0.5 w-4 h-4 bg-primary-container/40 text-on-primary rounded font-mono-code text-[10px] flex items-center justify-center leading-none font-semibold">5</span>
+</div>
+<svg class="w-full h-11 text-on-surface" fill="none" viewbox="0 0 380 44" xmlns="http://www.w3.org/2000/svg">
+<!-- 5 staff lines -->
+<line stroke="currentColor" stroke-width="0.8" x1="0" x2="380" y1="6" y2="6"></line>
+<line stroke="currentColor" stroke-width="0.8" x1="0" x2="380" y1="13" y2="13"></line>
+<line stroke="currentColor" stroke-width="0.8" x1="0" x2="380" y1="20" y2="20"></line>
+<line stroke="currentColor" stroke-width="0.8" x1="0" x2="380" y1="27" y2="27"></line>
+<line stroke="currentColor" stroke-width="0.8" x1="0" x2="380" y1="34" y2="34"></line>
+<!-- Treble clef glyph representation -->
+<path d="M12 28 C10 24, 16 16, 14 8 C12 3, 7 8, 10 18 C12 26, 17 33, 11 38 C7 42, 4 36, 10 32" fill="none" stroke="currentColor" stroke-width="1.6"></path>
+<!-- Key & Time Signature -->
+<path d="M26 10 L26 22 M24 14 L28 14" stroke="currentColor" stroke-width="1.2"></path>
+<text fill="currentColor" font-family="JetBrains Mono" font-size="9" font-weight="600" x="34" y="18">2</text>
+<text fill="currentColor" font-family="JetBrains Mono" font-size="9" font-weight="600" x="34" y="32">4</text>
+<!-- Bar lines -->
+<line stroke="currentColor" stroke-width="0.8" x1="120" x2="120" y1="6" y2="34"></line>
+<line stroke="currentColor" stroke-width="0.8" x1="210" x2="210" y1="6" y2="34"></line>
+<line stroke="currentColor" stroke-width="0.8" x1="300" x2="300" y1="6" y2="34"></line>
+<line stroke="currentColor" stroke-width="1.4" x1="380" x2="380" y1="6" y2="34"></line>
+<!-- Notes -->
+<ellipse cx="56" cy="20" fill="currentColor" rx="3.5" ry="2.5" transform="rotate(-20 56 20)"></ellipse>
+<line stroke="currentColor" stroke-width="1.1" x1="59.5" x2="59.5" y1="20" y2="4"></line>
+<ellipse cx="78" cy="13" fill="currentColor" rx="3.5" ry="2.5" transform="rotate(-20 78 13)"></ellipse>
+<line stroke="currentColor" stroke-width="1.1" x1="81.5" x2="81.5" y1="13" y2="2"></line>
+<line stroke="currentColor" stroke-width="2" x1="59.5" x2="81.5" y1="4" y2="2"></line>
+<!-- Measure 2 notes -->
+<ellipse cx="140" cy="27" fill="currentColor" rx="3.5" ry="2.5" transform="rotate(-20 140 27)"></ellipse>
+<line stroke="currentColor" stroke-width="1.1" x1="143.5" x2="143.5" y1="27" y2="8"></line>
+<ellipse cx="165" cy="20" fill="currentColor" rx="3.5" ry="2.5" transform="rotate(-20 165 20)"></ellipse>
+<line stroke="currentColor" stroke-width="1.1" x1="168.5" x2="168.5" y1="20" y2="4"></line>
+<line stroke="currentColor" stroke-width="2" x1="143.5" x2="168.5" y1="8" y2="4"></line>
+<!-- Measure 3 chord -->
+<ellipse cx="235" cy="27" fill="currentColor" rx="3.5" ry="2.5" transform="rotate(-20 235 27)"></ellipse>
+<ellipse cx="235" cy="20" fill="currentColor" rx="3.5" ry="2.5" transform="rotate(-20 235 20)"></ellipse>
+<line stroke="currentColor" stroke-width="1.1" x1="238.5" x2="238.5" y1="27" y2="6"></line>
+<!-- Measure 4 -->
+<ellipse cx="325" cy="13" fill="currentColor" rx="3.5" ry="2.5" transform="rotate(-20 325 13)"></ellipse>
+<line stroke="currentColor" stroke-width="1.1" x1="328.5" x2="328.5" y1="13" y2="0"></line>
+</svg>
+</div>
+<!-- SYSTEM 2 (Candidate sys-02) -->
+<div class="relative py-1 group transition-all" id="box-sys-02">
+<div class="box-overlay absolute -inset-x-2 -inset-y-1 rounded border-[1.5px] border-dashed border-primary-container/45 bg-transparent pointer-events-none transition-all">
+<span class="absolute top-0.5 left-0.5 w-4 h-4 bg-primary-container/40 text-on-primary rounded font-mono-code text-[10px] flex items-center justify-center leading-none font-semibold">2</span>
+</div>
+<svg class="w-full h-11 text-on-surface" fill="none" viewbox="0 0 380 44" xmlns="http://www.w3.org/2000/svg">
+<line stroke="currentColor" stroke-width="0.8" x1="0" x2="380" y1="6" y2="6"></line>
+<line stroke="currentColor" stroke-width="0.8" x1="0" x2="380" y1="13" y2="13"></line>
+<line stroke="currentColor" stroke-width="0.8" x1="0" x2="380" y1="20" y2="20"></line>
+<line stroke="currentColor" stroke-width="0.8" x1="0" x2="380" y1="27" y2="27"></line>
+<line stroke="currentColor" stroke-width="0.8" x1="0" x2="380" y1="34" y2="34"></line>
+<line stroke="currentColor" stroke-width="0.8" x1="95" x2="95" y1="6" y2="34"></line>
+<line stroke="currentColor" stroke-width="0.8" x1="190" x2="190" y1="6" y2="34"></line>
+<line stroke="currentColor" stroke-width="0.8" x1="285" x2="285" y1="6" y2="34"></line>
+<line stroke="currentColor" stroke-width="1.4" x1="380" x2="380" y1="6" y2="34"></line>
+<ellipse cx="30" cy="20" fill="currentColor" rx="3.5" ry="2.5" transform="rotate(-20 30 20)"></ellipse>
+<line stroke="currentColor" stroke-width="1.1" x1="33.5" x2="33.5" y1="20" y2="5"></line>
+<ellipse cx="60" cy="13" fill="currentColor" rx="3.5" ry="2.5" transform="rotate(-20 60 13)"></ellipse>
+<line stroke="currentColor" stroke-width="1.1" x1="63.5" x2="63.5" y1="13" y2="2"></line>
+<ellipse cx="125" cy="27" fill="currentColor" rx="3.5" ry="2.5" transform="rotate(-20 125 27)"></ellipse>
+<line stroke="currentColor" stroke-width="1.1" x1="128.5" x2="128.5" y1="27" y2="9"></line>
+<ellipse cx="220" cy="16" fill="currentColor" rx="3.5" ry="2.5" transform="rotate(-20 220 16)"></ellipse>
+<line stroke="currentColor" stroke-width="1.1" x1="223.5" x2="223.5" y1="16" y2="2"></line>
+<ellipse cx="315" cy="20" fill="currentColor" rx="3.5" ry="2.5" transform="rotate(-20 315 20)"></ellipse>
+<line stroke="currentColor" stroke-width="1.1" x1="318.5" x2="318.5" y1="20" y2="6"></line>
+</svg>
+</div>
+<!-- SYSTEM 3 (Rank-1 MATCH: sys-03) -->
+<div class="relative py-1 group transition-all" id="box-sys-03">
+<div class="box-overlay absolute -inset-x-2 -inset-y-1 rounded border-2 border-[#E85D9E] bg-[#E85D9E]/[0.12] pointer-events-none transition-all">
+<span class="absolute top-0.5 left-0.5 w-4 h-4 bg-[#0B1F3A] text-white rounded font-mono-code text-[11px] flex items-center justify-center leading-none font-bold">1</span>
+<span class="absolute -top-2.5 right-1 px-1.5 py-0.2 bg-[#E85D9E] text-white rounded font-mono-code text-[9px] font-semibold tracking-wider">MATCH sys-03</span>
+</div>
+<svg class="w-full h-11 text-on-surface" fill="none" viewbox="0 0 380 44" xmlns="http://www.w3.org/2000/svg">
+<line stroke="currentColor" stroke-width="0.8" x1="0" x2="380" y1="6" y2="6"></line>
+<line stroke="currentColor" stroke-width="0.8" x1="0" x2="380" y1="13" y2="13"></line>
+<line stroke="currentColor" stroke-width="0.8" x1="0" x2="380" y1="20" y2="20"></line>
+<line stroke="currentColor" stroke-width="0.8" x1="0" x2="380" y1="27" y2="27"></line>
+<line stroke="currentColor" stroke-width="0.8" x1="0" x2="380" y1="34" y2="34"></line>
+<line stroke="currentColor" stroke-width="0.8" x1="100" x2="100" y1="6" y2="34"></line>
+<line stroke="currentColor" stroke-width="0.8" x1="195" x2="195" y1="6" y2="34"></line>
+<line stroke="currentColor" stroke-width="0.8" x1="290" x2="290" y1="6" y2="34"></line>
+<line stroke="currentColor" stroke-width="1.4" x1="380" x2="380" y1="6" y2="34"></line>
+<!-- Arpeggio sixteenth passage matching W-014 window -->
+<ellipse cx="20" cy="34" fill="currentColor" rx="3.2" ry="2.2" transform="rotate(-20 20 34)"></ellipse>
+<ellipse cx="36" cy="27" fill="currentColor" rx="3.2" ry="2.2" transform="rotate(-20 36 27)"></ellipse>
+<ellipse cx="52" cy="20" fill="currentColor" rx="3.2" ry="2.2" transform="rotate(-20 52 20)"></ellipse>
+<ellipse cx="68" cy="13" fill="currentColor" rx="3.2" ry="2.2" transform="rotate(-20 68 13)"></ellipse>
+<line stroke="currentColor" stroke-width="1" x1="23.2" x2="23.2" y1="34" y2="4"></line>
+<line stroke="currentColor" stroke-width="1" x1="39.2" x2="39.2" y1="27" y2="4"></line>
+<line stroke="currentColor" stroke-width="1" x1="55.2" x2="55.2" y1="20" y2="4"></line>
+<line stroke="currentColor" stroke-width="1" x1="71.2" x2="71.2" y1="13" y2="4"></line>
+<line stroke="currentColor" stroke-width="2.2" x1="23.2" x2="71.2" y1="4" y2="4"></line>
+<line stroke="currentColor" stroke-width="1.4" x1="23.2" x2="71.2" y1="8" y2="8"></line>
+<!-- Next measure chords -->
+<ellipse cx="130" cy="20" fill="currentColor" rx="3.5" ry="2.5" transform="rotate(-20 130 20)"></ellipse>
+<ellipse cx="130" cy="13" fill="currentColor" rx="3.5" ry="2.5" transform="rotate(-20 130 13)"></ellipse>
+<line stroke="currentColor" stroke-width="1.1" x1="133.5" x2="133.5" y1="20" y2="2"></line>
+<ellipse cx="225" cy="27" fill="currentColor" rx="3.5" ry="2.5" transform="rotate(-20 225 27)"></ellipse>
+<line stroke="currentColor" stroke-width="1.1" x1="228.5" x2="228.5" y1="27" y2="8"></line>
+<ellipse cx="320" cy="16" fill="currentColor" rx="3.5" ry="2.5" transform="rotate(-20 320 16)"></ellipse>
+<line stroke="currentColor" stroke-width="1.1" x1="323.5" x2="323.5" y1="16" y2="2"></line>
+</svg>
+</div>
+<!-- SYSTEM 4 (Candidate sys-04) -->
+<div class="relative py-1 group transition-all" id="box-sys-04">
+<div class="box-overlay absolute -inset-x-2 -inset-y-1 rounded border-[1.5px] border-dashed border-primary-container/45 bg-transparent pointer-events-none transition-all">
+<span class="absolute top-0.5 left-0.5 w-4 h-4 bg-primary-container/40 text-on-primary rounded font-mono-code text-[10px] flex items-center justify-center leading-none font-semibold">4</span>
+</div>
+<svg class="w-full h-11 text-on-surface" fill="none" viewbox="0 0 380 44" xmlns="http://www.w3.org/2000/svg">
+<line stroke="currentColor" stroke-width="0.8" x1="0" x2="380" y1="6" y2="6"></line>
+<line stroke="currentColor" stroke-width="0.8" x1="0" x2="380" y1="13" y2="13"></line>
+<line stroke="currentColor" stroke-width="0.8" x1="0" x2="380" y1="20" y2="20"></line>
+<line stroke="currentColor" stroke-width="0.8" x1="0" x2="380" y1="27" y2="27"></line>
+<line stroke="currentColor" stroke-width="0.8" x1="0" x2="380" y1="34" y2="34"></line>
+<line stroke="currentColor" stroke-width="0.8" x1="120" x2="120" y1="6" y2="34"></line>
+<line stroke="currentColor" stroke-width="0.8" x1="240" x2="240" y1="6" y2="34"></line>
+<line stroke="currentColor" stroke-width="1.4" x1="380" x2="380" y1="6" y2="34"></line>
+<ellipse cx="40" cy="27" fill="currentColor" rx="3.5" ry="2.5" transform="rotate(-20 40 27)"></ellipse>
+<line stroke="currentColor" stroke-width="1.1" x1="43.5" x2="43.5" y1="27" y2="8"></line>
+<ellipse cx="160" cy="20" fill="currentColor" rx="3.5" ry="2.5" transform="rotate(-20 160 20)"></ellipse>
+<line stroke="currentColor" stroke-width="1.1" x1="163.5" x2="163.5" y1="20" y2="3"></line>
+<ellipse cx="280" cy="13" fill="currentColor" rx="3.5" ry="2.5" transform="rotate(-20 280 13)"></ellipse>
+<line stroke="currentColor" stroke-width="1.1" x1="283.5" x2="283.5" y1="13" y2="0"></line>
+</svg>
+</div>
+<!-- SYSTEM 5 (Candidate sys-05) -->
+<div class="relative py-1 group transition-all" id="box-sys-05">
+<div class="box-overlay absolute -inset-x-2 -inset-y-1 rounded border-[1.5px] border-dashed border-primary-container/45 bg-transparent pointer-events-none transition-all">
+<span class="absolute top-0.5 left-0.5 w-4 h-4 bg-primary-container/40 text-on-primary rounded font-mono-code text-[10px] flex items-center justify-center leading-none font-semibold">3</span>
+</div>
+<svg class="w-full h-11 text-on-surface" fill="none" viewbox="0 0 380 44" xmlns="http://www.w3.org/2000/svg">
+<line stroke="currentColor" stroke-width="0.8" x1="0" x2="380" y1="6" y2="6"></line>
+<line stroke="currentColor" stroke-width="0.8" x1="0" x2="380" y1="13" y2="13"></line>
+<line stroke="currentColor" stroke-width="0.8" x1="0" x2="380" y1="20" y2="20"></line>
+<line stroke="currentColor" stroke-width="0.8" x1="0" x2="380" y1="27" y2="27"></line>
+<line stroke="currentColor" stroke-width="0.8" x1="0" x2="380" y1="34" y2="34"></line>
+<line stroke="currentColor" stroke-width="0.8" x1="110" x2="110" y1="6" y2="34"></line>
+<line stroke="currentColor" stroke-width="0.8" x1="220" x2="220" y1="6" y2="34"></line>
+<line stroke="currentColor" stroke-width="0.8" x1="330" x2="330" y1="6" y2="34"></line>
+<line stroke="currentColor" stroke-width="1.2" x1="376" x2="376" y1="6" y2="34"></line>
+<line stroke="currentColor" stroke-width="2.2" x1="380" x2="380" y1="6" y2="34"></line>
+<ellipse cx="45" cy="20" fill="currentColor" rx="3.5" ry="2.5" transform="rotate(-20 45 20)"></ellipse>
+<line stroke="currentColor" stroke-width="1.1" x1="48.5" x2="48.5" y1="20" y2="5"></line>
+<ellipse cx="145" cy="27" fill="currentColor" rx="3.5" ry="2.5" transform="rotate(-20 145 27)"></ellipse>
+<line stroke="currentColor" stroke-width="1.1" x1="148.5" x2="148.5" y1="27" y2="9"></line>
+<ellipse cx="255" cy="34" fill="currentColor" rx="3.5" ry="2.5" transform="rotate(-20 255 34)"></ellipse>
+<line stroke="currentColor" stroke-width="1.1" x1="258.5" x2="258.5" y1="34" y2="12"></line>
+<ellipse cx="350" cy="20" fill="currentColor" rx="3.5" ry="2.5" transform="rotate(-20 350 20)"></ellipse>
+<line stroke="currentColor" stroke-width="1.1" x1="353.5" x2="353.5" y1="20" y2="5"></line>
+</svg>
+</div>
+<!-- Page Footer Artifact -->
+<div class="flex items-center justify-between pt-1 border-t border-on-surface-variant/20">
+<span class="font-mono-code text-[8px] text-on-surface-variant">B. &amp; H. 8920</span>
+<span class="font-mono-code text-[8px] text-on-surface-variant">MSMD-Augmented Ground Truth</span>
+</div>
+</div>
+</div>
+<!-- Legend and Confidence Distribution Strip -->
+<div class="p-space-md border-t border-surface-variant flex flex-col gap-space-sm bg-surface-container-lowest rounded-b-xl">
+<div class="flex items-center justify-between text-body-sm">
+<div class="flex items-center gap-space-md">
+<div class="flex items-center gap-1.5">
+<span class="w-3.5 h-3.5 rounded-sm border-2 border-[#E85D9E] bg-[#E85D9E]/[0.15]"></span>
+<span class="font-label-caps text-label-caps text-on-surface">Kandidat terpilih (Rank 1)</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-3.5 h-3.5 rounded-sm border-[1.5px] border-dashed border-primary-container/45 bg-transparent"></span>
+<span class="font-label-caps text-label-caps text-on-surface-variant">Kandidat lain</span>
+</div>
+</div>
+<span class="font-mono-code text-label-data text-on-surface-variant">Distribusi Probabilitas Softmax</span>
+</div>
+<!-- Confidence Strip Graphic -->
+<div class="w-full bg-surface-container-low rounded border border-surface-variant p-2 flex items-end justify-between gap-4 h-16">
+<!-- sys-03 (Rank 1, 82%) -->
+<div class="flex-1 flex flex-col items-center justify-end h-full gap-1">
+<span class="font-mono-metric text-[10px] text-[#E85D9E] leading-none">0.71</span>
+<div class="w-full bg-surface-variant rounded-t overflow-hidden h-8 flex items-end">
+<div class="w-full h-[82%] bg-[#E85D9E] rounded-t"></div>
+</div>
+<span class="font-mono-code text-[10px] text-on-surface font-semibold leading-none">sys-03</span>
+</div>
+<!-- sys-02 (54%) -->
+<div class="flex-1 flex flex-col items-center justify-end h-full gap-1">
+<span class="font-mono-metric text-[10px] text-on-surface-variant leading-none">0.63</span>
+<div class="w-full bg-surface-variant rounded-t overflow-hidden h-8 flex items-end">
+<div class="w-full h-[54%] bg-primary-container/30 rounded-t"></div>
+</div>
+<span class="font-mono-code text-[10px] text-on-surface-variant leading-none">sys-02</span>
+</div>
+<!-- sys-05 (42%) -->
+<div class="flex-1 flex flex-col items-center justify-end h-full gap-1">
+<span class="font-mono-metric text-[10px] text-on-surface-variant leading-none">0.58</span>
+<div class="w-full bg-surface-variant rounded-t overflow-hidden h-8 flex items-end">
+<div class="w-full h-[42%] bg-primary-container/30 rounded-t"></div>
+</div>
+<span class="font-mono-code text-[10px] text-on-surface-variant leading-none">sys-05</span>
+</div>
+<!-- sys-04 (31%) -->
+<div class="flex-1 flex flex-col items-center justify-end h-full gap-1">
+<span class="font-mono-metric text-[10px] text-on-surface-variant leading-none">0.51</span>
+<div class="w-full bg-surface-variant rounded-t overflow-hidden h-8 flex items-end">
+<div class="w-full h-[31%] bg-primary-container/30 rounded-t"></div>
+</div>
+<span class="font-mono-code text-[10px] text-on-surface-variant leading-none">sys-04</span>
+</div>
+<!-- sys-01 (22%) -->
+<div class="flex-1 flex flex-col items-center justify-end h-full gap-1">
+<span class="font-mono-metric text-[10px] text-on-surface-variant leading-none">0.47</span>
+<div class="w-full bg-surface-variant rounded-t overflow-hidden h-8 flex items-end">
+<div class="w-full h-[22%] bg-primary-container/30 rounded-t"></div>
+</div>
+<span class="font-mono-code text-[10px] text-on-surface-variant leading-none">sys-01</span>
+</div>
+</div>
+</div>
+</section>
+<!-- RIGHT INSPECTOR (320px) -->
+<aside class="w-[320px] shrink-0 bg-surface-container-lowest rounded-xl border border-surface-variant p-space-lg flex flex-col gap-space-md">
+<!-- Header -->
+<div class="flex items-center justify-between pb-1 border-b border-surface-variant">
+<div>
+<h3 class="font-headline-md text-headline-md text-primary-container">Ranking kandidat</h3>
+<span class="font-body-sm text-[11px] text-on-surface-variant">skor kosinus ruang-sematan</span>
+</div>
+<span class="font-mono-code text-label-data text-on-surface-variant bg-surface-container px-1.5 py-0.5 rounded">k = 5</span>
+</div>
+<!-- Ranked List -->
+<div class="flex flex-col gap-1.5">
+<!-- Row 1: Rank 1 sys-03 -->
+<div class="relative flex items-center justify-between p-2 rounded-md bg-[#E85D9E]/[0.08] border-l-[3px] border-[#E85D9E]">
+<div class="flex items-center gap-2 min-w-0">
+<div class="w-5 h-5 rounded-full bg-primary-container text-white font-mono-code text-[11px] font-bold flex items-center justify-center shrink-0">
+                1
+              </div>
+<div class="flex flex-col">
+<span class="font-mono-code text-[12px] font-semibold text-on-surface">sys-03</span>
+<span class="font-body-sm text-[10px] text-on-surface-variant leading-tight">Bar 17-24</span>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<div class="w-16 h-1.5 bg-surface-variant rounded-sm overflow-hidden">
+<div class="h-full bg-[#E85D9E] rounded-sm" style="width: 71%;"></div>
+</div>
+<span class="font-mono-metric text-[12px] text-[#E85D9E] w-8 text-right font-semibold">0.71</span>
+</div>
+</div>
+<!-- Row 2: Rank 2 sys-02 -->
+<div class="flex items-center justify-between p-2 rounded-md hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-2 min-w-0">
+<div class="w-5 h-5 rounded-full border border-surface-variant text-on-surface-variant font-mono-code text-[11px] flex items-center justify-center shrink-0">
+                2
+              </div>
+<div class="flex flex-col">
+<span class="font-mono-code text-[12px] text-on-surface">sys-02</span>
+<span class="font-body-sm text-[10px] text-on-surface-variant leading-tight">Bar 9-16</span>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<div class="w-16 h-1.5 bg-surface-variant rounded-sm overflow-hidden">
+<div class="h-full bg-primary-container/35 rounded-sm" style="width: 63%;"></div>
+</div>
+<span class="font-mono-metric text-[12px] text-on-surface w-8 text-right">0.63</span>
+</div>
+</div>
+<!-- Row 3: Rank 3 sys-05 -->
+<div class="flex items-center justify-between p-2 rounded-md hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-2 min-w-0">
+<div class="w-5 h-5 rounded-full border border-surface-variant text-on-surface-variant font-mono-code text-[11px] flex items-center justify-center shrink-0">
+                3
+              </div>
+<div class="flex flex-col">
+<span class="font-mono-code text-[12px] text-on-surface">sys-05</span>
+<span class="font-body-sm text-[10px] text-on-surface-variant leading-tight">Bar 33-40</span>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<div class="w-16 h-1.5 bg-surface-variant rounded-sm overflow-hidden">
+<div class="h-full bg-primary-container/35 rounded-sm" style="width: 58%;"></div>
+</div>
+<span class="font-mono-metric text-[12px] text-on-surface w-8 text-right">0.58</span>
+</div>
+</div>
+<!-- Row 4: Rank 4 sys-04 -->
+<div class="flex items-center justify-between p-2 rounded-md hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-2 min-w-0">
+<div class="w-5 h-5 rounded-full border border-surface-variant text-on-surface-variant font-mono-code text-[11px] flex items-center justify-center shrink-0">
+                4
+              </div>
+<div class="flex flex-col">
+<span class="font-mono-code text-[12px] text-on-surface">sys-04</span>
+<span class="font-body-sm text-[10px] text-on-surface-variant leading-tight">Bar 25-32</span>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<div class="w-16 h-1.5 bg-surface-variant rounded-sm overflow-hidden">
+<div class="h-full bg-primary-container/35 rounded-sm" style="width: 51%;"></div>
+</div>
+<span class="font-mono-metric text-[12px] text-on-surface w-8 text-right">0.51</span>
+</div>
+</div>
+<!-- Row 5: Rank 5 sys-01 -->
+<div class="flex items-center justify-between p-2 rounded-md hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-2 min-w-0">
+<div class="w-5 h-5 rounded-full border border-surface-variant text-on-surface-variant font-mono-code text-[11px] flex items-center justify-center shrink-0">
+                5
+              </div>
+<div class="flex flex-col">
+<span class="font-mono-code text-[12px] text-on-surface">sys-01</span>
+<span class="font-body-sm text-[10px] text-on-surface-variant leading-tight">Bar 1-8</span>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<div class="w-16 h-1.5 bg-surface-variant rounded-sm overflow-hidden">
+<div class="h-full bg-primary-container/35 rounded-sm" style="width: 47%;"></div>
+</div>
+<span class="font-mono-metric text-[12px] text-on-surface w-8 text-right">0.47</span>
+</div>
+</div>
+</div>
+<div class="w-full h-px bg-surface-variant my-0.5"></div>
+<!-- Telemetry & Diagnostic Table -->
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-caps text-label-caps text-on-surface-variant">TELEMETRI MODEL</span>
+<div class="grid grid-cols-2 gap-2 bg-surface-container-low rounded-lg p-2.5 border border-surface-variant">
+<div class="flex flex-col gap-0.5">
+<span class="font-body-sm text-[11px] text-on-surface-variant">Latensi run</span>
+<span class="font-mono-metric text-mono-metric text-on-surface">38 ms</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<span class="font-body-sm text-[11px] text-on-surface-variant">Kebenaran (GT)</span>
+<div class="flex items-center gap-1">
+<span class="font-mono-metric text-mono-metric text-on-surface">#1</span>
+<span class="material-symbols-outlined text-[15px] text-[#2E7D5B]">check_circle</span>
+</div>
+</div>
+<div class="flex flex-col gap-0.5 pt-1 border-t border-surface-variant/60">
+<span class="font-body-sm text-[11px] text-on-surface-variant">MRR Batch</span>
+<span class="font-mono-metric text-mono-metric text-on-surface">0.892</span>
+</div>
+<div class="flex flex-col gap-0.5 pt-1 border-t border-surface-variant/60">
+<span class="font-body-sm text-[11px] text-on-surface-variant">Top-1 Acc</span>
+<span class="font-mono-metric text-mono-metric text-[#2E7D5B]">84.6%</span>
+</div>
+</div>
+</div>
+<!-- Academic Footnote -->
+<div class="flex flex-col gap-1 pt-1">
+<p class="font-body-sm text-[11px] leading-normal text-on-surface-variant">
+            Skor dinormalisasi rentang 0–1. Seluruh 5 kandidat sistem bersumber dari lembar halaman aktif (Hob-XVI-27: hal. 02).
+          </p>
+</div>
+</aside>
+</div>
+</div>
+</div>
+<script>
+  (function initWorkspaceInteraction() {
+    const toggleBtn = document.getElementById('toggle-boxes');
+    if (!toggleBtn) return;
+    
+    let visible = true;
+    toggleBtn.addEventListener('click', function() {
+      visible = !visible;
+      const overlays = document.querySelectorAll('.box-overlay');
+      overlays.forEach(function(el) {
+        el.style.opacity = visible ? '1' : '0';
+      });
+      const labelSpan = toggleBtn.querySelector('span:last-child');
+      if (labelSpan) {
+        labelSpan.textContent = visible ? 'Sembunyikan kotak' : 'Tampilkan kotak';
+      }
+    });
+  })();
+</script></main><footer class="fixed bottom-0 left-0 w-full h-7 z-40 bg-surface-container-lowest border-t border-surface-variant flex items-center"><div class="w-full px-margin flex items-center justify-between"><span class="font-mono-code text-mono-code text-on-surface-variant">MSMD augmented v1.1 · no-audio</span><span class="font-mono-code text-mono-code text-on-surface-variant">Latensi rata-rata: 34 ms</span></div></footer></body></html>
