@@ -9,7 +9,6 @@ logs
 checkpoints
 notebooks
 notebooks_full
-notebooks_inline
 reports
 __pycache__
 *.pyc
