@@ -1,23 +1,55 @@
+# Dataset and large artifacts
+msmd_aug_v1-1_no-audio/
+msmd_aug_v1-1_no-audio.zip
+data/data-sebagian/
+data/backups/
+logs/
+*.tmp
+data/processed/*.npy
+data/processed/*.npz
+data/processed/*.tmp.npz
+data/processed/*.zip
+dist/
+data/processed/*.pt
+data/processed/*.pth
+data/processed/*.tar
+data/processed/*.pkl
+data/processed/*.joblib
+
+# Large per-sample prediction dumps (regenerate from metrics/config)
+reports/experiments/*/test_predictions_*.csv
+reports/baseline_task2_test_predictions.csv
+
 # Python
 __pycache__/
 *.py[cod]
+.venv/
+venv/
+.venv-baseline/
+.venv-*/
+.env
+
+# Local run artifacts
+checkpoints/
+checkpoints_full/
+training_outputs/
+metrics.json
+# Upload bundles kept at the repository root
+/checkpoints_full.zip
+/reports_experiment_full.zip
+data/demo_processed/
+data/demo_render/
+deploy/assets/demo/
+deploy/assets/pages/
+
+# Local config overrides (generated at runtime on Kaggle)
+configs/*.local.yaml
 
 # Notebook / Jupyter
 .ipynb_checkpoints/
-
-# Large data and generated artifacts (not part of the clean dev branch)
-data/
-dist/
-checkpoints/
-checkpoints_full/
-logs/
-reports/experiments/*/test_predictions_*.csv
 notebooks/07_task2_all_configs.ipynb
-metrics.json
 
-# Local env / OS
-.env
-*.tmp
+# OS / editor
 .DS_Store
 Thumbs.db
 .vscode/

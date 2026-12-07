@@ -1,0 +1,6 @@
+numpy>=2.4,<3
+pandas>=3.0,<4
+Pillow>=12.2,<13
+matplotlib>=3.10,<4
+pyarrow>=24,<25
+PyYAML>=6.0,<7

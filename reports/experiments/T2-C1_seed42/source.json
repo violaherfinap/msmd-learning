@@ -1,0 +1,5 @@
+{
+  "source_run": "T2-baseline_seed42",
+  "source_checkpoint": "e:\\SMT 5\\ML\\Projek-Dofter-Full\\msmd-learning\\checkpoints\\T2-baseline_seed42\\best.pt",
+  "note": "T2-C1 reuses the existing baseline checkpoint."
+}

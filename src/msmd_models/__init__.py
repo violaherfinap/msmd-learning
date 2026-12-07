@@ -1,0 +1,63 @@
+"""Deployment-facing model utilities for the MSMD prototype."""
+
+from __future__ import annotations
+
+from .models import (  # noqa: F401
+    AudioEncoder,
+    BasicFusionClassifier,
+    BasicFusionTask2Model,
+    CCALayer,
+    DualEncoder,
+    SheetEncoder,
+    Task2Model,
+    build_task1_model,
+    build_task2_model,
+    embed_audio,
+    embed_audio_rows,
+    embed_image_rows,
+    embed_sheet,
+    load_checkpoint,
+    load_task1_model,
+    load_task2_model,
+    preprocess_audio_array,
+    preprocess_image_array,
+    preprocess_image_batch,
+    project_cca,
+    task2_probabilities,
+)
+from .registry import (  # noqa: F401
+    STATUS_PENDING,
+    STATUS_READY,
+    ModelEntry,
+    get_entry,
+    load_registry,
+)
+
+__all__ = [
+    "AudioEncoder",
+    "BasicFusionClassifier",
+    "BasicFusionTask2Model",
+    "CCALayer",
+    "DualEncoder",
+    "ModelEntry",
+    "STATUS_PENDING",
+    "STATUS_READY",
+    "SheetEncoder",
+    "Task2Model",
+    "build_task1_model",
+    "build_task2_model",
+    "embed_audio",
+    "embed_audio_rows",
+    "embed_image_rows",
+    "embed_sheet",
+    "get_entry",
+    "load_checkpoint",
+    "load_registry",
+    "load_task1_model",
+    "load_task2_model",
+    "preprocess_audio_array",
+    "preprocess_image_array",
+    "preprocess_image_batch",
+    "project_cca",
+    "task2_probabilities",
+]

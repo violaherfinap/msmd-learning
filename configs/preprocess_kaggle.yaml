@@ -1,0 +1,49 @@
+# Full-dataset preprocessing config for Kaggle.
+#
+# Run this from a WRITABLE copy of the repo (e.g. /kaggle/working/msmd-learning).
+# Adjust `raw_dir` so it points at the folder that DIRECTLY contains the piece
+# directories (<piece>/scores, <piece>/performances).
+project_root: .
+raw_dir: /kaggle/input/msmd-aug-v1-1-no-audio
+data_dir: data
+processed_dir: /kaggle/tmp/processed_full
+reports_dir: /kaggle/working/reports
+figures_dir: /kaggle/working/reports/figures
+logs_dir: /kaggle/working/logs
+
+seed: 42
+fps: 20
+spec_bins: 92
+win_frames: 42
+crop_w: 160
+crop_h: 200
+train_perfs_per_note: 2
+# Cap evaluation performances per piece so val/test do not explode on pieces
+# with many performances. Set 0 to keep all performances.
+eval_perfs_per_note: 2
+neg_per_pos: 1
+
+subset_pieces: data/subset_pieces_full.csv
+subset_performances: data/subset_performances_full.csv
+splits: data/splits_full.csv
+norm_stats: /kaggle/tmp/processed_full/norm_stats.json
+
+task1:
+  page_size: 256
+  system_crop_h: 128
+  system_crop_w: 512
+  system_margin: 4
+  negatives_per_positive: 4
+
+task2:
+  template_min_frames: 20
+  ridge_lambda: 0.001
+  max_retries: 3
+  max_per_class: 0
+  fallback: hybrid
+  window_decay_frames: 10
+
+validation:
+  # Full data may contain pages without systems; treat unassigned noteheads as
+  # a warning instead of a hard failure.
+  allow_unassigned: true

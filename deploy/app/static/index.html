@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MSMD Local Demo</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo"></span>
+    <span class="brand-name">MSMD Local Demo</span>
+  </div>
+  <nav class="tabs">
+    <button class="tab active" data-tab="task1">Task 1 · Pencocokan</button>
+    <button class="tab" data-tab="task2">Task 2 · Deteksi</button>
+    <button class="tab" data-tab="compare">Perbandingan</button>
+    <button class="tab" data-tab="about">Tentang</button>
+  </nav>
+  <div class="chips">
+    <span class="chip">Prototipe lokal · CPU</span>
+    <span class="chip"><i class="dot ok"></i>Offline</span>
+  </div>
+</header>
+
+<main>
+  <!-- ================= TASK 1 ================= -->
+  <section id="view-task1" class="view active">
+    <aside class="rail">
+      <h2 class="label">Parameter</h2>
+      <label class="field">Piece
+        <select id="t1-piece"></select>
+      </label>
+      <div class="row2">
+        <label class="field">Halaman
+          <select id="t1-page"></select>
+        </label>
+        <label class="field">Window audio
+          <select id="t1-window"></select>
+        </label>
+      </div>
+
+      <div class="query-head">
+        <span class="label">Query</span>
+        <div class="query-tools">
+          <span class="mono muted" id="t1-onset">—</span>
+          <button id="t1-play" class="play-mini" title="Putar klip 2,1 detik">▶</button>
+        </div>
+      </div>
+      <div class="query">
+        <img id="t1-spectrogram" alt="Spektrogram query" />
+        <span class="axis top">92 bin</span>
+        <span class="axis bottom">42 frame</span>
+        <span class="playhead" id="t1-playhead"></span>
+      </div>
+
+      <h2 class="label">Konfigurasi</h2>
+      <div class="config-grid" id="t1-config"></div>
+      <p class="hint" id="t1-config-note"></p>
+
+      <h2 class="label">Cakupan</h2>
+      <div class="radios">
+        <label><input type="radio" name="scope" value="page" checked /> Halaman ini</label>
+        <label><input type="radio" name="scope" value="five" /> 5 kandidat</label>
+        <label><input type="radio" name="scope" value="full" /> Seluruh koleksi</label>
+      </div>
+
+      <button id="t1-search" class="btn primary">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>
+        <span id="t1-search-label">Cari</span>
+      </button>
+
+      <div class="rail-foot mono" id="t1-foot">—</div>
+    </aside>
+
+    <section class="canvas">
+      <div class="card">
+        <div class="card-head">
+          <div class="head-left">
+            <strong id="t1-title">Halaman</strong>
+            <span class="chip mono" id="t1-piece-chip">—</span>
+          </div>
+          <div class="head-actions">
+            <button class="btn ghost" id="t1-toggle-boxes">Sembunyikan kotak</button>
+            <button class="btn ghost" id="t1-zoom">Perbesar</button>
+          </div>
+        </div>
+        <div class="page-wrap" id="t1-page-wrap">
+          <img id="t1-page-img" alt="Halaman partitur" />
+          <div class="overlays" id="t1-overlays"></div>
+        </div>
+        <div class="page-foot mono">
+          <span id="t1-caption-left">—</span>
+          <span>MSMD-Augmented · ground truth</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="head-left">
+            <span class="legend"><i class="swatch pink"></i>Kandidat terpilih (Rank 1)</span>
+            <span class="legend"><i class="swatch dash"></i>Kandidat lain</span>
+          </div>
+          <span class="meta">Distribusi Skor Kosinus</span>
+        </div>
+        <div class="score-strip" id="t1-strip"></div>
+      </div>
+    </section>
+
+    <aside class="inspector">
+      <div class="panel-head">
+        <h2>Ranking kandidat</h2>
+        <span class="chip mono">k = 5</span>
+      </div>
+      <p class="hint">skor kosinus ruang-sematan</p>
+      <div class="rank-list" id="t1-ranking"></div>
+
+      <div class="telemetry" id="t1-telemetry">
+        <h3 class="label">Telemetri model</h3>
+        <div class="tele-grid">
+          <div><span>Latensi run</span><b id="t1-lat">—</b></div>
+          <div><span>Kebenaran (GT)</span><b id="t1-truth">—</b></div>
+          <div><span>Full MRR</span><b id="t1-mrr">—</b></div>
+          <div><span>Page R@1</span><b id="t1-pager1">—</b></div>
+        </div>
+      </div>
+      <p class="hint" id="t1-note">Skor dinormalisasi rentang 0–1. Kandidat berasal dari halaman aktif.</p>
+    </aside>
+  </section>
+
+  <!-- ================= TASK 2 ================= -->
+  <section id="view-task2" class="view">
+    <aside class="rail">
+      <h2 class="label">Parameter</h2>
+      <label class="field">Window audio
+        <select id="t2-window"></select>
+      </label>
+      <span class="field-label">Piece</span>
+      <div class="readonly" id="t2-piece">—</div>
+
+      <h2 class="label">Konfigurasi</h2>
+      <div class="config-list" id="t2-config"></div>
+
+      <h2 class="label">Filter batch</h2>
+      <div class="checks" id="t2-filters">
+        <label><input type="checkbox" value="clean" checked /> clean</label>
+        <label><input type="checkbox" value="wrong_pitch" checked /> wrong_pitch</label>
+        <label><input type="checkbox" value="delete" checked /> delete</label>
+        <label><input type="checkbox" value="insert" checked /> insert</label>
+      </div>
+
+      <div class="note-box">Label sintetis · bukan penilaian pemain nyata.</div>
+      <div class="rail-foot mono" id="t2-foot">—</div>
+    </aside>
+
+    <section class="canvas">
+      <div class="card">
+        <div class="card-head">
+          <div class="head-left"><strong>Referensi partitur</strong></div>
+          <span class="meta" id="t2-ref-meta">notehead · —</span>
+        </div>
+        <div class="reference">
+          <img id="t2-context" alt="Potongan partitur referensi" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="head-left">
+            <strong>Varian window (4 kondisi)</strong>
+            <span class="chip mono">sintetis</span>
+          </div>
+          <span class="meta">Klik varian untuk melihat prediksi.</span>
+        </div>
+        <div class="variants" id="t2-variants"></div>
+      </div>
+    </section>
+
+    <aside class="inspector">
+      <div class="panel-head">
+        <h2>Prediksi</h2>
+        <span class="chip ok" id="t2-status">siap</span>
+      </div>
+
+      <div class="pred-card">
+        <div class="pred-top">
+          <span class="label">Prediksi model</span>
+          <span class="chip pink" id="t2-conf">—</span>
+        </div>
+        <strong id="t2-pred">—</strong>
+        <p class="hint" id="t2-desc">Pilih varian window untuk memulai inferensi.</p>
+      </div>
+
+      <h3 class="label">Probabilitas kelas <span class="meta">Softmax T=1.0</span></h3>
+      <div class="probs" id="t2-probs"></div>
+
+      <div class="kv"><span>Kebenaran</span><b id="t2-truth">—</b></div>
+      <div class="kv"><span>Latensi</span><b id="t2-lat">—</b></div>
+      <div class="kv"><span>Representasi</span><b>92 bin · 20 fps</b></div>
+      <p class="hint">Ground truth ditampilkan untuk keperluan demonstrasi.</p>
+    </aside>
+
+    <div class="batch card" id="t2-batch-card">
+      <div class="card-head">
+        <div class="head-left">
+          <strong>Batch evaluasi (24 window)</strong>
+          <span class="chip ok" id="t2-batch-acc">—</span>
+          <span class="meta" id="t2-batch-err">—</span>
+        </div>
+        <div class="head-actions" id="t2-batch-filters">
+          <button class="btn ghost active" data-filter="all">Semua (24)</button>
+          <button class="btn ghost" data-filter="wrong">Salah klasifikasi</button>
+          <button class="btn ghost" data-filter="delta">|Δ| 9–12</button>
+        </div>
+      </div>
+      <div class="batch-grid" id="t2-batch"></div>
+    </div>
+  </section>
+
+  <!-- ================= PERBANDINGAN ================= -->
+  <section id="view-compare" class="view">
+    <div class="wide">
+      <div class="page-head">
+        <div>
+          <h1>Perbandingan konfigurasi</h1>
+          <p class="muted" id="cmp-sub">Pilih window di Task 1 atau Task 2 terlebih dahulu.</p>
+        </div>
+        <div class="segmented inline" id="cmp-task">
+          <button data-task="task1" class="active">Task 1</button>
+          <button data-task="task2">Task 2</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <table class="table" id="cmp-table">
+          <thead>
+            <tr><th>Konfigurasi</th><th>Peringkat sistem benar</th><th>Skor</th><th>Top-1 system</th><th>Latensi</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div class="table-foot mono">
+          <span>Skor lebih tinggi = lebih mirip. Peringkat 1 berarti kandidat benar berada di urutan teratas.</span>
+          <span id="cmp-count">—</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="head-left"><strong>Ringkasan satu query</strong></div>
+          <span class="meta">Distribusi metrik &amp; peringkat</span>
+        </div>
+        <div class="summary-grid">
+          <div>
+            <h3 class="label">Skor kemiripan kosinus (0,00 – 1,00)</h3>
+            <div class="bar-group" id="cmp-score-bars"></div>
+          </div>
+          <div>
+            <h3 class="label">Latensi komputasi per window</h3>
+            <div class="bar-group" id="cmp-lat-bars"></div>
+          </div>
+        </div>
+        <div class="stat-row" id="cmp-stats"></div>
+        <p class="hint" style="padding: 0 12px 12px">Konfigurasi terbaik dipilih dari peringkat sistem/kelas yang benar, bukan dari skor kemiripan tertinggi.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TENTANG ================= -->
+  <section id="view-about" class="view">
+    <div class="wide">
+      <div class="page-head">
+        <div>
+          <span class="label">Dokumentasi teknis &amp; arsitektur</span>
+          <h1>Spesifikasi model &amp; lingkungan uji</h1>
+        </div>
+        <div class="chips">
+          <span class="chip mono">MSMD-AUG-V1.1</span>
+          <span class="chip">Status: final benchmark</span>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="stack">
+          <div class="card">
+            <div class="card-head">
+              <div class="head-left"><strong>Alur inferensi multimodal</strong></div>
+              <span class="meta mono">forward · eval</span>
+            </div>
+            <div class="arch">
+              <div class="arch-row">
+                <div class="arch-node navy">Window audio · 92×42</div>
+                <div class="arch-node navy">Sheet crop · 100×80</div>
+              </div>
+              <div class="arch-row">
+                <div class="arch-node pink">Audio encoder CNN</div>
+                <div class="arch-node pink">Sheet encoder CNN</div>
+              </div>
+              <div class="arch-node outline-navy wide-node">CCA joint embedding · 32-d</div>
+              <div class="arch-row">
+                <div class="arch-node outline-pink">
+                  <span class="label">Task 1 · pencocokan</span>
+                  Ranking hinge · cosine top-k
+                </div>
+                <div class="arch-node outline-pink">
+                  <span class="label">Task 2 · deteksi</span>
+                  MLP 4 kelas · cross-entropy
+                </div>
+              </div>
+            </div>
+            <p class="hint">Encoder: 4 blok konvolusi 24/48/96/96 · Conv1×1-32 · global average pooling.</p>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="head-left"><strong>Konfigurasi lingkungan runtime</strong></div>
+              <span class="meta">lokal deterministik</span>
+            </div>
+            <div class="kv"><span>Runtime eksekusi</span><b id="about-runtime">CPU</b></div>
+            <div class="kv"><span>Framework komputasi</span><b id="about-torch">PyTorch</b></div>
+            <div class="kv"><span>Checkpoint model</span><b id="about-ckpt">—</b></div>
+            <div class="kv"><span>Ukuran bobot model</span><b id="about-weights">—</b></div>
+            <div class="kv"><span>Commit</span><b id="about-commit">—</b></div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="card-head">
+              <div class="head-left"><strong>Metrik uji inferensi</strong></div>
+              <span class="meta">data penuh</span>
+            </div>
+            <div class="metric-tiles">
+              <div class="tile"><span>Full MRR</span><b id="about-mrr">—</b><small id="about-mrr-note">—</small></div>
+              <div class="tile"><span>Page R@1</span><b id="about-pager1">—</b><small id="about-pager1-note">—</small></div>
+              <div class="tile"><span>Macro-F1</span><b id="about-f1">—</b><small id="about-f1-note">—</small></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="head-left"><strong>Cara menjalankan prototipe</strong></div>
+              <span class="meta">instruksi CLI</span>
+            </div>
+            <ol class="steps">
+              <li>Inisiasi kontainer lingkungan terisolasi
+                <div class="code"><code>docker compose up</code><button class="copy" data-copy="docker compose up">⧉</button></div>
+              </li>
+              <li>Akses antarmuka demonstrasi lokal
+                <div class="code"><code>http://localhost:8000</code><button class="copy" data-copy="http://localhost:8000">⧉</button></div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="head-left"><strong>Batasan lingkup eksperimen</strong></div>
+              <span class="meta">scoping note</span>
+            </div>
+            <ul class="bullets">
+              <li>Input berupa artefak terproses (log-mel &amp; crop)</li>
+              <li>Label kesalahan sintetis</li>
+              <li>Audio query (Task 1) disintesis dari fitur MIDI</li>
+              <li>Korpus demo 5 piece test split</li>
+              <li>Bukan pengujian waktu nyata</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="head-left"><strong>Versi &amp; repositori</strong></div>
+              <span class="chip ok">verified</span>
+            </div>
+            <div class="kv"><span>Commit</span><b id="about-commit-2">—</b></div>
+            <div class="kv"><span>Tanggal rilis</span><b id="about-date">—</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer mono">
+  <span>MSMD augmented v1.1 · msmd-proc-full-v2</span>
+  <span id="footer-right">Latensi rata-rata: —</span>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

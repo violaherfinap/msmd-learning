@@ -1,0 +1,15 @@
+services:
+  msmd-demo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: msmd-demo:local
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./training_outputs/checkpoints_full:/app/training_outputs/checkpoints_full:ro
+      - ./deploy/assets/demo:/app/deploy/assets/demo:ro
+      - ./deploy/assets/pages:/app/deploy/assets/pages:ro
+    environment:
+      - OMP_NUM_THREADS=2
+    restart: "no"

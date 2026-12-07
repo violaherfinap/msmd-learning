@@ -1,0 +1,94 @@
+{
+  "task1": [
+    {
+      "config_id": "C1",
+      "label": "Baseline Dorfer",
+      "short": "C1 Baseline",
+      "run_id": "T1-C1_seed42-full",
+      "path": "../../training_outputs/checkpoints_full/T1-C1_seed42-full/best.pt",
+      "status": "ready",
+      "best": false,
+      "note": "Dual encoder + CCA + ranking hinge",
+      "tag": "aktif"
+    },
+    {
+      "config_id": "C2",
+      "label": "CCA Ablation",
+      "short": "C2 CCA-off",
+      "run_id": "T1-C2_seed42-full",
+      "path": "../../training_outputs/checkpoints_full/T1-C2_seed42-full/best.pt",
+      "status": "ready",
+      "best": false,
+      "note": "Tanpa CCA, L2 terpisah",
+      "tag": "ablasi"
+    },
+    {
+      "config_id": "C3",
+      "label": "Hard Negative Mining",
+      "short": "C3 Hard-neg",
+      "run_id": "T1-C3_seed42-full",
+      "path": "../../training_outputs/checkpoints_full/T1-C3_seed42-full/best.pt",
+      "status": "ready",
+      "best": true,
+      "note": "Hard negative k=10 setelah warmup",
+      "tag": "mining"
+    },
+    {
+      "config_id": "C4",
+      "label": "Generalization",
+      "short": "C4 Regularisasi",
+      "run_id": "T1-C4_seed42-full",
+      "path": "../../training_outputs/checkpoints_full/T1-C4_seed42-full/best.pt",
+      "status": "ready",
+      "best": false,
+      "note": "Dropout 0.2 + weight decay 0.001",
+      "tag": "reg."
+    }
+  ],
+  "task2": [
+    {
+      "config_id": "C1",
+      "label": "Baseline Multimodal",
+      "short": "C1 Baseline",
+      "run_id": "T2-C1_seed42-full",
+      "path": "../../training_outputs/checkpoints_full/T2-C1_seed42-full/best.pt",
+      "status": "ready",
+      "best": false,
+      "note": "Full fusion 128-d, encoder fine-tune",
+      "tag": "baseline"
+    },
+    {
+      "config_id": "C2",
+      "label": "Frozen Encoder",
+      "short": "C2 Frozen",
+      "run_id": "T2-C2_seed42-full",
+      "path": "../../training_outputs/checkpoints_full/T2-C2_seed42-full/best.pt",
+      "status": "ready",
+      "best": false,
+      "note": "Encoder beku, head-only",
+      "tag": "beku"
+    },
+    {
+      "config_id": "C3",
+      "label": "Basic Fusion",
+      "short": "C3 Basic",
+      "run_id": "T2-C3_seed42-full",
+      "path": "../../training_outputs/checkpoints_full/T2-C3_seed42-full/best.pt",
+      "status": "ready",
+      "best": false,
+      "note": "Konkatenasi 64-d",
+      "tag": "basic"
+    },
+    {
+      "config_id": "C4",
+      "label": "Pitch-Holdout",
+      "short": "C4 Pitch-holdout",
+      "run_id": "T2-C4_seed42-full",
+      "path": "../../training_outputs/checkpoints_full/T2-C4_seed42-full/best.pt",
+      "status": "ready",
+      "best": true,
+      "note": "Interval pitch 1-6 train, 9-12 test",
+      "tag": "holdout"
+    }
+  ]
+}
