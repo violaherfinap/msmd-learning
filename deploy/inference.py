@@ -12,6 +12,7 @@ The engine reads artifacts produced by ``configs/preprocess_demo.yaml``.
 
 from __future__ import annotations
 
+import hashlib
 import json
 from dataclasses import dataclass
 from functools import lru_cache
@@ -41,6 +42,24 @@ from src.msmd_models import (
 )
 
 CLASS_ORDER = ["clean", "wrong_pitch", "delete", "insert"]
+
+# Used only when a checkpoint predates dataset provenance metadata.
+FALLBACK_IMAGE_MEAN = 0.8936307257819602
+FALLBACK_IMAGE_STD = 0.26513359410817494
+
+
+def _image_stats(config: dict[str, Any]) -> tuple[float, float]:
+    """Resolve the image normalization used when the checkpoint was trained.
+
+    New checkpoints store the dataset statistics in ``config``. Checkpoints
+    from before dataset provenance metadata fall back to the legacy constants
+    that the old training code hardcoded.
+    """
+    mean = config.get("image_mean")
+    std = config.get("image_std")
+    if mean is not None and std is not None and float(std) > 0:
+        return float(mean), float(std)
+    return FALLBACK_IMAGE_MEAN, FALLBACK_IMAGE_STD
 
 
 # ---------------------------------------------------------------------------
@@ -260,6 +279,12 @@ class Task1Engine:
         self.device = torch.device(device)
         self.model, self.config, payload = load_task1_model(checkpoint_path, self.device)
         self.run_id = payload.get("config", {}).get("run_id", Path(checkpoint_path).parent.name)
+        self.image_mean, self.image_std = _image_stats(self.config)
+        # Run ids are reused across retraining, so the cache key must include
+        # the checkpoint bytes; otherwise old embeddings are served silently.
+        self.checkpoint_id = hashlib.sha256(
+            Path(checkpoint_path).read_bytes()
+        ).hexdigest()[:16]
         self._cache_dir = Path(cache_dir) if cache_dir else store.root / "cache"
         self._cache_dir.mkdir(parents=True, exist_ok=True)
         self._notehead_emb: torch.Tensor | None = None
@@ -267,9 +292,8 @@ class Task1Engine:
 
     # -- embeddings --------------------------------------------------------
 
-    @staticmethod
-    def _cache_key(run_id: str, kind: str, n_rows: int) -> str:
-        return f"{run_id}__{kind}__{n_rows}.npz"
+    def _cache_key(self, kind: str, n_rows: int) -> str:
+        return f"{self.run_id}__{self.checkpoint_id}__{kind}__{n_rows}.npz"
 
     def _load_or_build(
         self,
@@ -281,7 +305,7 @@ class Task1Engine:
         projection: torch.Tensor | None,
         is_audio: bool,
     ) -> torch.Tensor:
-        cache_path = self._cache_dir / self._cache_key(str(self.run_id), kind, len(rows))
+        cache_path = self._cache_dir / self._cache_key(kind, len(rows))
         if cache_path.exists():
             data = np.load(cache_path)
             if int(data["rows"].shape[0]) == len(rows) and np.array_equal(
@@ -295,7 +319,13 @@ class Task1Engine:
             )
         else:
             hidden = embed_image_rows(
-                encoder, path, rows, batch_size=128, device=self.device
+                encoder,
+                path,
+                rows,
+                batch_size=128,
+                device=self.device,
+                mean=self.image_mean,
+                std=self.image_std,
             )
         hidden = hidden.to(self.device)
         if mean is not None and projection is not None:
@@ -447,6 +477,7 @@ class Task2Engine:
         self.device = torch.device(device)
         self.model, self.config, payload = load_task2_model(checkpoint_path, self.device)
         self.run_id = payload.get("config", {}).get("run_id", Path(checkpoint_path).parent.name)
+        self.image_mean, self.image_std = _image_stats(self.config)
 
     def classify(self, error_id: str) -> dict[str, Any]:
         row = self.store.error(error_id)
@@ -458,7 +489,9 @@ class Task2Engine:
         image = np.asarray(self.store.score_crops[notehead_row])
         spec = np.asarray(self.store.error_windows[error_row])
 
-        image_tensor = preprocess_image_batch(image[None, ...]).to(self.device)
+        image_tensor = preprocess_image_batch(
+            image[None, ...], mean=self.image_mean, std=self.image_std
+        ).to(self.device)
         spec_tensor = (
             preprocess_audio_array(spec).unsqueeze(0).unsqueeze(1).to(self.device)
         )
@@ -482,7 +515,9 @@ class Task2Engine:
             [np.asarray(self.store.error_windows[int(row["error_row"])]) for row in rows]
         ).astype(np.float32)
 
-        image_tensor = preprocess_image_batch(images).to(self.device)
+        image_tensor = preprocess_image_batch(
+            images, mean=self.image_mean, std=self.image_std
+        ).to(self.device)
         spec_tensor = torch.from_numpy(specs).permute(0, 2, 1).unsqueeze(1).to(self.device)
 
         self.model.eval()

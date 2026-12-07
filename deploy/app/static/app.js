@@ -485,11 +485,7 @@ async function refreshCompare() {
   try {
     const payload = await api(`/api/compare?${params.toString()}`);
     const rows = payload.rows || [];
-    const metric = (row) =>
-      isTask1
-        ? (row.true_rank ? -row.true_rank : -999)
-        : ((row.predicted_class === row.true_class ? 1000 : 0) + (row.confidence || 0));
-    const best = rows.reduce((acc, row) => Math.max(acc, metric(row)), -999);
+    const bestRow = pickBestRow(rows);
 
     rows.forEach((row) => {
       const tr = document.createElement("tr");
@@ -498,12 +494,12 @@ async function refreshCompare() {
         body.appendChild(tr);
         return;
       }
-      if (metric(row) === best) tr.classList.add("best");
+      if (row === bestRow) tr.classList.add("best");
 
       if (isTask1) {
         const rank = row.true_rank ?? null;
         tr.innerHTML = `
-          <td>${row.label}${metric(row) === best ? '<span class="pill-best">TERBAIK</span>' : ""}</td>
+          <td>${row.label}${row === bestRow ? '<span class="pill-best">TERBAIK</span>' : ""}</td>
           <td class="center"><span class="badge-rank${rank === 1 ? " first" : ""}">#${rank ?? "—"}</span></td>
           <td class="num">${fmt(row.top1_score)}</td>
           <td class="center"><span class="chip mono">${(row.top1_system || "").split("__").slice(-1)[0]}</span></td>
@@ -511,7 +507,7 @@ async function refreshCompare() {
       } else {
         const correct = row.predicted_class === row.true_class;
         tr.innerHTML = `
-          <td>${row.label}${metric(row) === best ? '<span class="pill-best">TERBAIK</span>' : ""}</td>
+          <td>${row.label}${row === bestRow ? '<span class="pill-best">TERBAIK</span>' : ""}</td>
           <td class="center" style="color:${correct ? "var(--green)" : "var(--red)"}">${row.predicted_class}</td>
           <td class="num">${fmt(row.confidence)}</td>
           <td class="center"><span class="chip mono">${row.true_class}</span></td>
@@ -521,13 +517,31 @@ async function refreshCompare() {
     });
 
     $("#cmp-count").textContent = `Evaluasi lokal: N=${rows.length} konfigurasi`;
-    renderCompareSummary(rows, best);
+    renderCompareSummary(rows, bestRow);
   } catch (error) {
     body.innerHTML = `<tr><td colspan="5" class="muted" style="color:var(--red)">${error.message}</td></tr>`;
   }
 }
 
-function renderCompareSummary(rows, best) {
+function compareRank(row) {
+  if (state.compareTask === "task1") {
+    return [row.true_rank ? -row.true_rank : -999, row.top1_score || 0];
+  }
+  return [row.predicted_class === row.true_class ? 1 : 0, row.confidence || 0];
+}
+
+function pickBestRow(rows) {
+  const ready = rows.filter((row) => row.status === "ready");
+  if (!ready.length) return null;
+  return ready.reduce((acc, row) => {
+    const [rankA, scoreA] = compareRank(acc);
+    const [rankB, scoreB] = compareRank(row);
+    if (rankB !== rankA) return rankB > rankA ? row : acc;
+    return scoreB > scoreA ? row : acc;
+  });
+}
+
+function renderCompareSummary(rows, bestRow) {
   const ready = rows.filter((row) => row.status === "ready");
   const scoreBars = $("#cmp-score-bars");
   const latBars = $("#cmp-lat-bars");
@@ -536,16 +550,7 @@ function renderCompareSummary(rows, best) {
 
   const maxScore = Math.max(...ready.map((row) => row.top1_score ?? row.confidence ?? 0), 0.0001);
   const maxLat = Math.max(...ready.map((row) => row.latency_ms), 1);
-  const bestRow =
-    ready.find((row) => {
-      const value =
-        state.compareTask === "task1"
-          ? row.true_rank
-            ? -row.true_rank
-            : -999
-          : (row.predicted_class === row.true_class ? 1000 : 0) + (row.confidence || 0);
-      return value === best;
-    }) || ready[0];
+  bestRow = bestRow || ready[0];
 
   ready.forEach((row) => {
     const score = row.top1_score ?? row.confidence ?? 0;
@@ -609,7 +614,7 @@ function renderAbout() {
     $("#about-pager1-note").textContent = "C3 · full test";
   }
   if (t2) {
-    $("#about-f1").textContent = fmt(t2.full_macro_f1, 1);
+    $("#about-f1").textContent = fmt(t2.full_macro_f1, 2);
     $("#about-f1-note").textContent = `C4 · n=${t2.n.toLocaleString("id-ID")}`;
   }
   const build = state.health?.build || {};
@@ -655,8 +660,19 @@ async function boot() {
 
     const t1Entries = state.health.registry.task1 || [];
     const t2Entries = state.health.registry.task2 || [];
-    const t1Default = t1Entries.find((entry) => entry.available)?.config_id || "C1";
-    const t2Default = t2Entries.find((entry) => entry.available)?.config_id || "C1";
+    const query = new URLSearchParams(location.search);
+    const wanted = (entries, key) => {
+      const value = query.get(key);
+      return value && entries.some((entry) => entry.available && entry.config_id === value)
+        ? value
+        : null;
+    };
+    const t1Default = wanted(t1Entries, "config")
+      || t1Entries.find((entry) => entry.available)?.config_id
+      || "C1";
+    const t2Default = wanted(t2Entries, "t2config")
+      || t2Entries.find((entry) => entry.available)?.config_id
+      || "C1";
     state.task1.config = t1Default;
     state.task2.config = t2Default;
 
@@ -674,6 +690,19 @@ async function boot() {
     fillPieceSelect();
     fillPageSelect();
     fillWindowSelect();
+
+    const deepWindow = windowById(query.get("window"));
+    if (deepWindow) {
+      state.task1.piece = deepWindow.piece;
+      $("#t1-piece").value = deepWindow.piece;
+      fillPageSelect();
+      state.task1.page = deepWindow.page_id;
+      $("#t1-page").value = deepWindow.page_id;
+      fillWindowSelect();
+      state.task1.windowId = deepWindow.window_id;
+      $("#t1-window").value = deepWindow.window_id;
+      $("#t1-onset").textContent = deepWindow.onset_label || "—";
+    }
 
     $("#t1-piece").addEventListener("change", (event) => {
       state.task1.piece = event.target.value;

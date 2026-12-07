@@ -354,6 +354,11 @@ Preprocessing mengubah data mentah menjadi tiga kelompok artefak yang konsisten.
 
    Perbandingan tidak dilakukan secara berpasangan. Setiap task meranking empat konfigurasi pada protokol yang sama, lalu memilih satu konfigurasi terbaik. Task 1 memakai full MRR sebagai kriteria utama. Jika selisihnya kecil, 5-candidate R@1 dan konsistensi per piece menjadi penentu. Task 2 memakai macro-F1 pada full test sebagai kriteria utama, dengan macro-F1 pitch-holdout dan per-class F1 sebagai pendukung. Delta dihitung terhadap baseline C1. Konfigurasi terbaik adalah yang konsisten unggul, bukan yang hanya menang pada satu metrik.
 
+6. ## **Deployment**
+
+ 
+
+
 # **BAB IV** **HASIL DAN PEMBAHASAN**
 
 1. ## **Hasil Penelitian**

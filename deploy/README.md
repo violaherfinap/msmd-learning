@@ -29,9 +29,13 @@ Buka `http://localhost:8000`. Tab bisa dibuka langsung lewat hash:
 | Checkpoint 8 model | `training_outputs/checkpoints_full/*/best.pt` | ±21 MB |
 | Bundel demo | `deploy/assets/demo/` | ±72 MB |
 | Klip audio query | `deploy/assets/demo/audio/` | 1,4 MB (16 klip) |
-| Halaman partitur | `deploy/assets/pages/` | ±1 MB |
+| Halaman partitur | `deploy/assets/pages/` | ±2,6 MB |
 | Registry | `deploy/assets/model_registry.json` | kecil |
 | Font offline | `deploy/app/static/fonts/` | ±155 KB |
+
+Checkpoint dan metrik yang dipakai berasal dari dataset terproses
+`msmd-proc-full-v2` revisi `0368689`. Statistik normalisasi gambar dibaca dari
+`config` checkpoint, bukan dari konstanta di kode.
 
 ## 3. Membangun ulang bundel demo
 
@@ -133,10 +137,12 @@ Endpoint: `GET /api/audio/window/{id}.wav`.
   `torch.set_flush_denormal(True)` saat impor.
 - Endpoint inferensi dibuat `async` agar berjalan di thread event loop.
   Di threadpool anyio, OpenMP di Windows memperlambat forward 10–30×.
-- Bundel demo memuat 1.169 crop notehead (±35 MB) dan dimuat penuh ke RAM;
+- Bundel demo memuat 2.256 crop notehead (±69 MB) dan dimuat penuh ke RAM;
   array besar (>96 MB) tetap memory-mapped.
 - `scripts/warmup_embeddings.py` menyimpan cache embedding per checkpoint di
-  `deploy/assets/demo/cache/`, sehingga request pertama tidak perlu ±1 menit.
+  `deploy/assets/demo/cache/`, sehingga request pertama tidak perlu ±10 detik.
+  Nama cache memuat fingerprint isi checkpoint; setelah retraining, cache lama
+  otomatis diabaikan dan tidak perlu dihapus manual.
 
 ## 9. Batasan
 

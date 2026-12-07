@@ -853,6 +853,8 @@ def embed_image_rows(
     batch_size: int = 256,
     device: str | torch.device = "cpu",
     normalize: bool = False,
+    mean: float = IMAGE_MEAN,
+    std: float = IMAGE_STD,
 ) -> torch.Tensor:
     crops = np.load(crops_path, mmap_mode="r")
     crop_rows = np.asarray(crop_rows, dtype=np.int64)
@@ -861,7 +863,7 @@ def embed_image_rows(
     for start in range(0, len(crop_rows), batch_size):
         rows = crop_rows[start:start + batch_size]
         batch = np.stack([crops[int(row)] for row in rows])
-        tensor = preprocess_image_batch(batch).to(device)
+        tensor = preprocess_image_batch(batch, mean=mean, std=std).to(device)
         z = encoder(tensor).float().cpu()
         if normalize:
             z = F.normalize(z, dim=1)

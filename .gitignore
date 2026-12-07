@@ -32,6 +32,9 @@ venv/
 # Local run artifacts
 checkpoints/
 training_outputs/
+# Upload bundles kept at the repository root
+/checkpoints_full.zip
+/reports_experiment_full.zip
 data/demo_processed/
 data/demo_render/
 deploy/assets/demo/

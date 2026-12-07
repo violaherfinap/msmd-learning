@@ -230,7 +230,7 @@ def footer() -> dict[str, Any]:
     info = build_info()
     average = round(float(np.mean(LATENCIES)), 1) if LATENCIES else None
     return {
-        "dataset": "MSMD augmented v1.1 · no-audio",
+        "dataset": "MSMD augmented v1.1 · msmd-proc-full-v2",
         "commit": info["commit"],
         "date": info["date"],
         "avg_latency_ms": average,
