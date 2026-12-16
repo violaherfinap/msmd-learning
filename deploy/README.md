@@ -1,6 +1,7 @@
 # Deploy — MSMD Local Demo
 
-Prototipe lokal (CPU, offline) untuk dua task:
+Prototipe lokal (CPU, offline) untuk dua task. Panduan deploy ke Azure Container
+Apps tersedia di [`azure/README.md`](azure/README.md).
 
 | Mode | Input | Output |
 |---|---|---|

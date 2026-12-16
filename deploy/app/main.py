@@ -9,6 +9,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import os
 import subprocess
 import sys
 import time
@@ -41,7 +42,7 @@ REGISTRY_PATH = ASSETS / "model_registry.json"
 STATIC_DIR = ROOT / "deploy" / "app" / "static"
 REPORTS_DIR = ROOT / "training_outputs" / "reports" / "experiments_full"
 
-app = FastAPI(title="MSMD Local Demo", version="0.2.0")
+app = FastAPI(title="MSMD Demo", version="0.2.0")
 
 LATENCIES: deque[float] = deque(maxlen=100)
 
@@ -161,6 +162,11 @@ def _read_csv(name: str) -> list[dict[str, str]]:
 
 @lru_cache(maxsize=1)
 def build_info() -> dict[str, str]:
+    env_commit = os.environ.get("MSMD_BUILD_COMMIT", "").strip()
+    env_date = os.environ.get("MSMD_BUILD_DATE", "").strip()
+    if env_commit and env_commit != "unknown":
+        return {"commit": env_commit, "date": env_date or date.today().isoformat()}
+
     commit, when = "unknown", date.today().isoformat()
     try:
         commit = subprocess.check_output(
