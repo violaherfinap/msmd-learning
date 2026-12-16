@@ -33,6 +33,42 @@ di `reports/`, demo deployment lokal/Azure di `deploy/`, serta notebook final
 Label Task 2 bersifat **sintetis**, jadi angka tinggi tersebut berlaku sebagai
 *synthetic benchmark*, bukan klaim deteksi kesalahan musisi nyata.
 
+## How to deploy dan requirements
+
+Checkpoint model (`training_outputs/checkpoints_full/*/best.pt`) dan bundel demo
+(`deploy/assets/demo`, `deploy/assets/pages`) **tidak masuk Git**. Sediakan artefak
+tersebut dari Drive/arsip terpisah atau bangun ulang sesuai `deploy/README.md`
+sebelum menjalankan demo.
+
+**Requirements lokal (tanpa Docker):**
+
+```powershell
+python -m venv .venv-deploy
+.\.venv-deploy\Scripts\python.exe -m pip install --upgrade pip
+.\.venv-deploy\Scripts\pip install torch --index-url https://download.pytorch.org/whl/cpu
+.\.venv-deploy\Scripts\pip install -r requirements-deploy.txt
+```
+
+`requirements-deploy.txt` berisi torch, numpy, pandas, pyarrow, Pillow, PyYAML,
+fastapi, dan uvicorn.
+
+**Jalankan lokal:**
+
+```powershell
+.\run_deploy.bat
+# alternatif manual
+.\.venv-deploy\Scripts\python.exe -m uvicorn deploy.app.main:app --host 127.0.0.1 --port 8000
+# atau dengan Docker (requirements dipasang otomatis oleh Dockerfile)
+docker compose up --build
+```
+
+Buka `http://localhost:8000`.
+
+**Deploy ke Azure Container Apps:** ikuti [`deploy/azure/README.md`](deploy/azure/README.md):
+build/push image GHCR, `az deployment group create` dengan `deploy/azure/main.bicep`,
+verifikasi HTTPS, dan kontrol biaya (`minReplicas=0`, `maxReplicas=1`,
+`1.0 vCPU / 2.0 GiB`).
+
 ## Dokumentasi
 
 - [`reports/experiments_full/V2_RESULTS.md`](reports/experiments_full/V2_RESULTS.md) - hasil lengkap Task 1 & Task 2 pada full dataset.
