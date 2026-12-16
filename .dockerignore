@@ -1,15 +1,36 @@
+# Keep the build context small; the Dockerfile copies only runtime paths.
 .git
+.gitignore
 .venv
 .venv-*
 msmd_aug_v1-1_no-audio
-data/demo_processed
-data/demo_render
+data
 dist
 logs
 checkpoints
+configs
+notebook
 notebooks
 notebooks_full
-reports
-__pycache__
-*.pyc
+reports/*
 *.ipynb
+*.tmp
+.env
+run_deploy.bat
+compose.yaml
+Dockerfile
+README.md
+__pycache__
+**/__pycache__
+*.pyc
+**/*.pyc
+**/*.pyo
+
+# Only the two comparison CSVs are read at runtime.
+training_outputs/reports/experiments_full/*
+!training_outputs/reports/experiments_full/comparison_task1.csv
+!training_outputs/reports/experiments_full/comparison_task2_full.csv
+
+# last.pt is training state; deployment uses best.pt only.
+training_outputs/checkpoints_full/*/last.pt
+training_outputs/checkpoints_full/*/selection.json

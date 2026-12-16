@@ -605,6 +605,12 @@ $$("#cmp-task button").forEach((button) =>
 /* ----------------------------------------------------------------- tentang */
 
 function renderAbout() {
+  const appUrl = location.origin && location.origin !== "null" ? location.origin : "http://localhost:8000";
+  const urlNode = $("#about-url");
+  const urlCopy = $("#about-url-copy");
+  if (urlNode) urlNode.textContent = appUrl;
+  if (urlCopy) urlCopy.dataset.copy = appUrl;
+
   const t1 = state.metrics?.task1?.C3;
   const t2 = state.metrics?.task2?.C4;
   if (t1) {

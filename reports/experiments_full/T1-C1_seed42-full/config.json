@@ -1,0 +1,54 @@
+{
+  "variant": "C1",
+  "run_id": "T1-C1_seed42-full",
+  "config": {
+    "profile": "dorfer-full",
+    "seed": 42,
+    "device": "cuda",
+    "threads": null,
+    "batch_size": 128,
+    "eval_batch_size": 256,
+    "epochs": 8,
+    "early_stop_patience": 3,
+    "lr": 0.002,
+    "weight_decay": 0.0001,
+    "grad_clip": 5.0,
+    "margin": 0.7,
+    "embed_dim": 32,
+    "channels": [
+      24,
+      48,
+      96,
+      96
+    ],
+    "use_cca": true,
+    "cca": {
+      "r1": 0.001,
+      "r2": 0.001,
+      "rT": 0.001,
+      "alpha": 0.05,
+      "warmup_steps": 200
+    },
+    "augment": {
+      "image_scale": [
+        0.95,
+        1.05
+      ],
+      "image_translate": 5.0,
+      "audio_time_shift": 1,
+      "audio_tempo_jitter": 0.1
+    },
+    "num_workers": 2,
+    "dropout": 0.0,
+    "mining": null,
+    "mining_k": 10,
+    "mining_warmup_epochs": 1,
+    "variant": "C1",
+    "dataset_repo": "LoisRyannareta/msmd-proc-full-v2",
+    "dataset_revision": "0368689efc5180c607c46044a6219ca12649c4d6",
+    "image_mean": 0.8919246886468482,
+    "image_std": 0.26951846296909954
+  },
+  "best_val_mrr": 0.08354369347679962,
+  "resumed_from_epoch": 9
+}
