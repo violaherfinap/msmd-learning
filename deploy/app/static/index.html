@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>MSMD Local Demo</title>
+<title>MSMD Demo</title>
 <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -11,7 +11,7 @@
 <header class="topbar">
   <div class="brand">
     <span class="logo"></span>
-    <span class="brand-name">MSMD Local Demo</span>
+    <span class="brand-name">MSMD Demo</span>
   </div>
   <nav class="tabs">
     <button class="tab active" data-tab="task1">Task 1 · Pencocokan</button>
@@ -20,8 +20,8 @@
     <button class="tab" data-tab="about">Tentang</button>
   </nav>
   <div class="chips">
-    <span class="chip">Prototipe lokal · CPU</span>
-    <span class="chip"><i class="dot ok"></i>Offline</span>
+    <span class="chip">Prototipe · CPU</span>
+    <span class="chip"><i class="dot ok"></i>Tanpa unggah audio</span>
   </div>
 </header>
 
@@ -344,11 +344,11 @@
               <span class="meta">instruksi CLI</span>
             </div>
             <ol class="steps">
-              <li>Inisiasi kontainer lingkungan terisolasi
+              <li>Jalankan kontainer prototipe secara lokal (opsional)
                 <div class="code"><code>docker compose up</code><button class="copy" data-copy="docker compose up">⧉</button></div>
               </li>
-              <li>Akses antarmuka demonstrasi lokal
-                <div class="code"><code>http://localhost:8000</code><button class="copy" data-copy="http://localhost:8000">⧉</button></div>
+              <li>Akses antarmuka demonstrasi melalui URL aplikasi
+                <div class="code"><code id="about-url">http://localhost:8000</code><button class="copy" id="about-url-copy" data-copy="http://localhost:8000">⧉</button></div>
               </li>
             </ol>
           </div>
