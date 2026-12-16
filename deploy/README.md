@@ -10,11 +10,29 @@ Apps tersedia di [`azure/README.md`](azure/README.md).
 
 Tidak ada cloud, tidak ada unggah audio, tidak ada database.
 
+## Prasyarat dan requirements
+
+Checkpoint model dan bundel demo **tidak ikut Git** (lihat bagian 2). Untuk mode
+tanpa Docker, buat virtual environment dan pasang dependensi:
+
+```powershell
+python -m venv .venv-deploy
+.\.venv-deploy\Scripts\python.exe -m pip install --upgrade pip
+.\.venv-deploy\Scripts\pip install torch --index-url https://download.pytorch.org/whl/cpu
+.\.venv-deploy\Scripts\pip install -r requirements-deploy.txt
+```
+
+`requirements-deploy.txt` memuat torch, numpy, pandas, pyarrow, Pillow, PyYAML,
+fastapi, dan uvicorn. Mode Docker tidak perlu install manual karena `Dockerfile`
+memasang CPU torch dan requirements tersebut.
+
 ## 1. Menjalankan
 
 ```powershell
-# tanpa Docker
+# tanpa Docker (memakai .venv-deploy, fallback ke .venv-baseline)
 .\run_deploy.bat
+# alternatif manual
+.\.venv-deploy\Scripts\python.exe -m uvicorn deploy.app.main:app --host 127.0.0.1 --port 8000
 
 # dengan Docker
 docker compose up --build
@@ -37,6 +55,10 @@ Buka `http://localhost:8000`. Tab bisa dibuka langsung lewat hash:
 Checkpoint dan metrik yang dipakai berasal dari dataset terproses
 `msmd-proc-full-v2` revisi `0368689`. Statistik normalisasi gambar dibaca dari
 `config` checkpoint, bukan dari konstanta di kode.
+
+> Checkpoint dan bundel demo diabaikan oleh `.gitignore`, jadi tidak ikut clone
+> GitHub. Sediakan artefak tersebut dari Drive/arsip terpisah atau bangun ulang
+> lewat bagian 3 sebelum menjalankan demo.
 
 ## 3. Membangun ulang bundel demo
 
